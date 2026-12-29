@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>無名館藏 - The Nameless Exhibition</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Tone.js 用於合成詭譎背景音樂與音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入襯線字體營造古樸詭異感 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 自訂全域與腥紅美漫恐怖插畫氛圍樣式 */
+        :root {
+            --bg-dark: #050203;
+            --crimson-main: #b81d38;
+            --crimson-bright: #e62e4d;
+            --crimson-dark: #5e0b1a;
+            --ink-black: #030202;
+            --wall-blue: #182329;
+            --parchment: #d9cca6;
+            --parchment-dark: #b3a378;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e5e7eb;
+            font-family: 'Noto Serif TC', serif;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* 強烈暗角與美漫網點氛圍 */
+        .vignette-overlay {
+            background: radial-gradient(circle at center, transparent 22%, rgba(5, 2, 3, 0.78) 80%, rgba(0, 0, 0, 0.98) 100%);
+            pointer-events: none;
+        }
+
+        /* 黑霧呼吸動畫（改為腥紅邊緣微光） */
+        @keyframes eldritchPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 8px rgba(184, 29, 56, 0.8)); opacity: 0.9; }
+            50% { transform: scale(1.08) rotate(3deg); filter: drop-shadow(0 0 18px rgba(230, 46, 77, 1)); opacity: 1; }
+        }
+
+        .black-mist-btn {
+            animation: eldritchPulse 3.5s infinite ease-in-out;
+        }
+
+        /* 互動熱點：銳利美漫紅光高亮 */
+        .hotspot {
+            cursor: pointer;
+            transition: all 0.25s ease;
+            transform-origin: center;
+        }
+        .hotspot:hover {
+            filter: drop-shadow(0 0 12px rgba(230, 46, 77, 0.95)) brightness(1.2);
+        }
+
+        /* 泛黃古樸筆記本樣式 */
+        .parchment-bg {
+            background-color: var(--parchment);
+            background-image: 
+                radial-gradient(rgba(74, 48, 28, 0.18) 1px, transparent 0),
+                linear-gradient(to right, rgba(40, 20, 15, 0.35) 0%, transparent 6%, transparent 94%, rgba(40, 20, 15, 0.35) 100%);
+            background-size: 20px 20px, 100% 100%;
+            color: #1f1610;
+            box-shadow: inset 0 0 35px rgba(56, 28, 18, 0.65), 0 12px 45px rgba(0, 0, 0, 0.95);
+        }
+
+        /* 筆記本橫線 */
+        .notebook-textarea {
+            background: transparent;
+            background-image: linear-gradient(transparent 96%, rgba(89, 56, 36, 0.4) 97%);
+            background-size: 100% 2rem;
+            line-height: 2rem;
+            color: #1c130d;
+            outline: none;
+            resize: none;
+        }
+
+        /* 畫面淡入淡出轉場 */
+        .fade-in {
+            animation: fadeIn 1.2s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 死亡腥紅閃爍 */
+        @keyframes deathFlash {
+            0% { background-color: rgba(184, 29, 56, 0.4); }
+            30% { background-color: rgba(94, 11, 26, 0.9); }
+            100% { background-color: rgba(5, 2, 3, 0.98); }
+        }
+        .death-anim {
+            animation: deathFlash 1.2s forwards;
+        }
+
+        /* 詭異文字微震顫 */
+        @keyframes subtleShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(1px, -1px); }
+            50% { transform: translate(-1px, 1px); }
+            75% { transform: translate(1px, 1px); }
+        }
+        .eldritch-text {
+            text-shadow: 0 0 10px rgba(230, 46, 77, 0.7);
+            animation: subtleShake 0.4s infinite;
+        }
+
+        /* 第一人稱走入通道動畫 (含腳步起伏與漸暗) */
+        .scene-viewport {
+            transition: transform 1.25s cubic-bezier(0.35, 0.05, 0.25, 1), opacity 1.15s ease;
+            transform-origin: center center;
+            will-change: transform, opacity;
+        }
+        @keyframes headBob {
+            0% { transform: translateY(0px) scale(1); }
+            22% { transform: translateY(-14px) scale(1.35); }
+            45% { transform: translateY(2px) scale(1.85); }
+            70% { transform: translateY(-16px) scale(2.45); }
+            100% { transform: translateY(0px) scale(3.2); }
+        }
+        .walking-into-corridor {
+            filter: brightness(0.18) contrast(1.2);
+            transition: transform 1.25s cubic-bezier(0.4, 0.0, 0.2, 1), filter 1.2s ease, opacity 1.2s ease;
+        }
+        .walk-bob-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .walk-bob-active {
+            animation: headBob 1.25s ease-in forwards;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-[#050203] text-gray-200 relative">
+
+    <!-- 開始標題畫面 -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050203] transition-opacity duration-700 p-6 text-center">
+        <div class="vignette-overlay absolute inset-0"></div>
+        <div class="relative z-10 max-w-xl flex flex-col items-center">
+            <p class="text-xs md:text-sm tracking-[0.4em] text-[#e62e4d] mb-3 font-cinzel">THE NAMELESS EXHIBITION</p>
+            <h1 class="text-4xl md:text-6xl font-black tracking-[0.25em] text-[#f5eedc] mb-6 drop-shadow-[0_0_20px_rgba(230,46,77,0.65)] eldritch-text">
+                無名館藏
+            </h1>
+            <p class="text-sm md:text-base text-gray-300 leading-relaxed mb-10">
+                你意外走進了一座不在地圖上的怪異博物館。<br>
+                背後的大門已經反鎖，走廊深處傳來低沉的呼吸聲。<br>
+                觀察展品、記下線索、選擇正確的通道——別被黑暗吞噬。
+            </p>
+            <button id="btn-start-game" class="px-10 py-3.5 rounded bg-[#b81d38] hover:bg-[#e62e4d] border-2 border-[#f5eedc]/40 text-white font-bold tracking-[0.25em] shadow-[0_0_25px_rgba(184,29,56,0.75)] transition transform hover:scale-105 cursor-pointer">
+                踏入展館
+            </button>
+            <p class="text-[11px] text-gray-500 mt-5">建議開啟音效以獲得最佳詭譎氛圍（共 10 個展區 / 自動存檔）</p>
+        </div>
+    </div>
+
+    <!-- 頂部工具列：展區標題、筆記本、謎之聲（黑霧）、設定齒輪 -->
+    <header id="top-bar" class="hidden relative z-30 w-full px-4 py-2.5 bg-[#080405]/95 border-b border-[#b81d38]/50 flex items-center justify-between shadow-lg">
+        <!-- 左側：當前展區與存檔點 -->
+        <div class="flex flex-col">
+            <h2 id="room-title" class="text-sm md:text-base font-bold tracking-widest text-[#f5eedc]">第一展區：紅門序廳</h2>
+            <span id="save-indicator" class="text-[10px] md:text-xs text-[#e62e4d] tracking-wider">存檔點已記錄 (1 / 10)</span>
+        </div>
+
+        <!-- 中間：筆記本 & 黑霧謎之聲 -->
+        <div class="flex items-center gap-3 md:gap-5">
+            <!-- 筆記本標誌 -->
+            <button id="btn-notebook" title="開啟筆記本" class="group flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#d9cca6]/15 hover:bg-[#d9cca6]/30 border border-[#d9cca6]/50 text-[#d9cca6] transition cursor-pointer">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    <line x1="8" y1="7" x2="16" y2="7"></line>
+                    <line x1="8" y1="11" x2="16" y2="11"></line>
+                </svg>
+                <span class="hidden sm:inline text-xs font-bold tracking-wider">筆記本</span>
+            </button>
+
+            <!-- 形狀不明的黑霧標誌（謎之聲） -->
+            <button id="btn-voice" title="呼喚謎之聲尋求提示" class="black-mist-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#1a070b] border border-[#e62e4d]/70 text-[#f5b8c2] transition cursor-pointer">
+                <svg class="w-6 h-6" viewBox="0 0 64 64" fill="currentColor">
+                    <path d="M32 6 C18 8, 10 18, 14 28 C8 34, 10 46, 20 48 C24 56, 38 58, 44 50 C54 48, 58 36, 50 28 C54 16, 44 4, 32 6 Z" fill="#050203" stroke="#e62e4d" stroke-width="2.5"/>
+                    <circle cx="25" cy="29" r="2.5" fill="#e62e4d"/>
+                    <circle cx="39" cy="29" r="2.5" fill="#e62e4d"/>
+                </svg>
+                <span class="hidden sm:inline text-xs font-bold tracking-wider text-[#e62e4d]">謎之聲</span>
+            </button>
+        </div>
+
+        <!-- 右側：設定齒輪圖標 -->
+        <button id="btn-settings" title="設定與 API Key" class="p-2 rounded hover:bg-[#b81d38]/30 text-gray-300 hover:text-[#e62e4d] transition cursor-pointer">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- 主遊戲場景畫布 -->
+    <main id="game-stage" class="relative flex-1 w-full h-full overflow-hidden flex items-center justify-center bg-[#0d0c0b] hidden">
+        <!-- 動態插畫 SVG 容器 (加上第一人稱推進包裝層) -->
+        <div id="walk-bob-wrapper" class="walk-bob-wrapper">
+            <div id="scene-container" class="scene-viewport w-full h-full flex items-center justify-center relative">
+                <!-- 由 JS 渲染每個展區的細緻炭筆素描風走廊與互動熱點 -->
+            </div>
+        </div>
+
+        <!-- 暗角濾鏡 -->
+        <div class="vignette-overlay absolute inset-0"></div>
+
+        <!-- 底部敘事與走道選擇對話框 -->
+        <div id="dialogue-panel" class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[94%] max-w-4xl z-20 rounded-lg bg-[#080405]/95 border-2 border-[#b81d38]/70 shadow-[0_8px_35px_rgba(0,0,0,0.95)] p-4 md:p-5 backdrop-blur-sm">
+            <div id="dialogue-speaker" class="text-xs font-bold tracking-[0.2em] text-[#e62e4d] mb-1.5 hidden"></div>
+            <div id="dialogue-text" class="text-sm md:text-base text-gray-100 leading-relaxed min-h-[3.2rem]">
+                <!-- 動態文字 -->
+            </div>
+            <!-- 走道分支按鈕容器 -->
+            <div id="choices-container" class="mt-4 flex flex-wrap gap-2.5 md:gap-3 justify-end">
+                <!-- 動態分支按鈕 -->
+            </div>
+        </div>
+    </main>
+
+    <!-- 死亡 / 失敗遮罩畫面 -->
+    <div id="death-screen" class="fixed inset-0 z-50 hidden flex flex-col items-center justify-center p-6 text-center">
+        <h2 id="death-title" class="text-3xl md:text-5xl font-black text-[#e62e4d] tracking-[0.3em] mb-4 drop-shadow-[0_0_25px_rgba(230,46,77,0.9)]">
+            被黑暗吞噬
+        </h2>
+        <p id="death-reason" class="max-w-lg text-gray-200 text-sm md:text-base leading-relaxed mb-8">
+            你選錯了道路……
+        </p>
+        <button id="btn-respawn" class="px-8 py-3 rounded bg-[#b81d38] border-2 border-[#040203] text-white font-bold hover:bg-[#e62e4d] transition tracking-widest cursor-pointer">
+            回到上一個存檔點
+        </button>
+    </div>
+
+    <!-- 結局畫面：腥紅陰暗的奇怪島嶼遺跡 -->
+    <div id="ending-screen" class="fixed inset-0 z-50 hidden bg-[#050203] flex flex-col items-center justify-center overflow-hidden">
+        <svg class="absolute inset-0 w-full h-full object-cover" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+            <rect width="1200" height="450" fill="#090406"/>
+            <!-- 巨大血紅晦暗天體 -->
+            <circle cx="880" cy="150" r="65" fill="#b81d38" opacity="0.75"/>
+            <circle cx="880" cy="150" r="85" fill="#e62e4d" opacity="0.2"/>
+            <!-- 黑暗海面與紅色倒影 -->
+            <rect y="430" width="1200" height="270" fill="#040203"/>
+            <polygon points="820,430 940,430 1020,700 740,700" fill="#6b0f1f" opacity="0.5"/>
+            <!-- 荒涼島嶼剪影與遺跡 -->
+            <path d="M0,460 Q220,380 480,415 T920,390 Q1100,410 1200,450 L1200,700 L0,700 Z" fill="#0a0506" stroke="#b81d38" stroke-width="2"/>
+            <polygon points="320,420 355,210 405,235 390,425" fill="#170a0d" stroke="#b81d38" stroke-width="3"/>
+            <path d="M580,420 L600,180 L760,200 L750,420 L700,420 L705,250 L640,245 L630,420 Z" fill="#170a0d" stroke="#e62e4d" stroke-width="3"/>
+            <polygon points="940,415 965,250 995,270 985,415" fill="#170a0d" stroke="#8a162a" stroke-width="2.5"/>
+        </svg>
+        <div class="vignette-overlay absolute inset-0"></div>
+
+        <div class="relative z-10 max-w-2xl px-6 text-center fade-in">
+            <p class="text-base md:text-lg text-gray-200 leading-loose mb-6 drop-shadow-[0_2px_10px_rgba(0,0,0,1)]">
+                你推開第十展區的最後一扇門，腥鹹刺骨的海風瞬間灌入肺部。<br>
+                門外並沒有霓虹燈，也沒有來時的街道。<br>
+                天空高懸著一輪病態的暗紅，腳下是一座孤懸於死海中的荒蕪島嶼。<br>
+                扭曲的巨石遺跡沉默矗立，沒有半點人類的蹤影……
+            </p>
+            <h2 class="font-cinzel text-4xl md:text-6xl font-bold tracking-[0.25em] text-[#e62e4d] mt-8 mb-10 drop-shadow-[0_0_25px_rgba(230,46,77,0.85)] eldritch-text">
+                The end……?
+            </h2>
+            <button id="btn-restart-all" class="px-8 py-3 rounded bg-[#b81d38] border-2 border-[#040203] text-white font-bold hover:bg-[#e62e4d] transition tracking-widest cursor-pointer">
+                重新推開紅門
+            </button>
+        </div>
+    </div>
+
+    <!-- 彈窗：古樸泛黃筆記本 -->
+    <div id="modal-notebook" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="parchment-bg w-full max-w-lg rounded border-2 border-[#040203] overflow-hidden relative flex flex-col max-h-[85vh]">
+            <div class="bg-[#8a162a] px-5 py-3 flex items-center justify-between border-b-2 border-[#040203]">
+                <h3 class="text-lg font-bold tracking-widest text-[#f5eedc] flex items-center gap-2">
+                    <span>📜</span> 旅人筆記本
+                </h3>
+                <button id="close-notebook" class="text-[#f5eedc] hover:text-white font-bold text-xl px-2 cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+                <p class="text-xs text-[#4a2e22] font-semibold mb-2">記錄各展區的腥紅符號、數字與禁忌（自動保存）：</p>
+                <textarea id="notebook-input" class="notebook-textarea w-full flex-1 min-h-[280px] text-base p-1" placeholder="在這裡寫下線索……"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗：謎之聲對話框 -->
+    <div id="modal-voice" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-lg bg-[#0a0406] border-2 border-[#b81d38] shadow-[0_0_45px_rgba(184,29,56,0.55)] overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-[#170609] px-5 py-3.5 border-b border-[#b81d38]/60 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-[#e62e4d] shadow-[0_0_10px_#e62e4d] animate-ping"></div>
+                    <h3 class="text-base font-bold tracking-[0.2em] text-[#e62e4d]">謎之聲</h3>
+                </div>
+                <button id="close-voice" class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+            </div>
+            <div id="voice-chat-log" class="flex-1 p-4 overflow-y-auto space-y-3 min-h-[220px] max-h-[360px] text-sm">
+                <div class="p-3 rounded bg-[#1a070b] border border-[#b81d38]/50 text-[#f5b8c2] italic leading-relaxed">
+                    「……血色的門扉後藏著十重迷宮……說吧，你被哪一個展區、哪一道低語困住了？」
+                </div>
+            </div>
+            <div class="p-3 bg-[#0e0305] border-t border-[#b81d38]/40 flex gap-2">
+                <input id="voice-input" type="text" placeholder="向黑霧提問（例如：這裡該選哪一道門？）" class="flex-1 px-3 py-2 rounded bg-[#050203] border border-[#b81d38]/70 text-gray-200 text-sm focus:outline-none focus:border-[#e62e4d]">
+                <button id="btn-send-voice" class="px-4 py-2 rounded bg-[#8a162a] hover:bg-[#b81d38] text-white text-sm font-bold tracking-wider transition cursor-pointer">
+                    低語
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 彈窗：設定 -->
+    <div id="modal-settings" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-lg bg-[#0d0607] border-2 border-[#b81d38]/70 shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 bg-[#170609] border-b border-[#b81d38]/40 flex items-center justify-between">
+                <h3 class="text-base font-bold tracking-widest text-[#e62e4d]">設定</h3>
+                <button id="close-settings" class="text-gray-400 hover:text-white text-lg px-2 cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-5 text-sm">
+                <div>
+                    <div class="flex justify-between mb-1.5">
+                        <label class="text-gray-300 tracking-wide">背景音樂音量</label>
+                        <span id="bgm-vol-label" class="text-[#e62e4d]">60%</span>
+                    </div>
+                    <input id="bgm-volume" type="range" min="0" max="100" value="60" class="w-full accent-[#b81d38] cursor-pointer">
+                </div>
+                <div>
+                    <div class="flex justify-between mb-1.5">
+                        <label class="text-gray-300 tracking-wide">音效音量</label>
+                        <span id="sfx-vol-label" class="text-[#e62e4d]">80%</span>
+                    </div>
+                    <input id="sfx-volume" type="range" min="0" max="100" value="80" class="w-full accent-[#b81d38] cursor-pointer">
+                </div>
+                <hr class="border-[#b81d38]/25">
+                <div>
+                    <label class="block text-gray-300 tracking-wide mb-1.5">謎之聲 API Key (Gemini API)</label>
+                    <p class="text-[11px] text-gray-400 mb-2">輸入金鑰即可啟用即時 AI 謎之聲提示；留空則使用內建低語提示。</p>
+                    <div class="flex gap-2">
+                        <input id="api-key-input" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded bg-[#050203] border border-gray-700 text-gray-200 text-xs focus:outline-none focus:border-[#e62e4d]">
+                        <button id="btn-test-api" class="px-3.5 py-2 rounded bg-[#5e0b1a] hover:bg-[#8a162a] border border-[#b81d38] text-[#f5eedc] text-xs whitespace-nowrap transition cursor-pointer">
+                            測試連線
+                        </button>
+                    </div>
+                    <div id="api-test-status" class="text-xs mt-2 min-h-[1rem]"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+         *  《無名館藏》10大關卡恐怖插畫版核心邏輯
+         * ========================================================= */
+
+        const gameState = {
+            currentRoomId: 'hall_01',
+            lastCheckpointId: 'hall_01',
+            bgmVolume: 0.6,
+            sfxVolume: 0.8,
+            apiKey: localStorage.getItem('nameless_api_key') || '',
+            audioInitialized: false
+        };
+
+        // Tone.js 詭譎音樂引擎
+        let droneSynth, droneFilter, bgmGain, sfxGain, whisperSynth;
+
+        async function initAudio() {
+            if (gameState.audioInitialized) return;
+            try {
+                await Tone.start();
+                bgmGain = new Tone.Gain(gameState.bgmVolume * 0.28).toDestination();
+                droneFilter = new Tone.Filter(210, "lowpass").connect(bgmGain);
+                const reverb = new Tone.Reverb({ decay: 8, wet: 0.65 }).connect(droneFilter);
+                droneSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sawtooth" },
+                    envelope: { attack: 3.5, decay: 2, sustain: 0.9, release: 4 }
+                }).connect(reverb);
+
+                const playDroneLoop = () => {
+                    droneSynth.triggerAttackRelease(["C2", "C#2"], "8m");
+                    setTimeout(() => {
+                        droneSynth.triggerAttackRelease(["B1", "F#2"], "8m");
+                    }, 9000);
+                };
+                playDroneLoop();
+                setInterval(playDroneLoop, 18000);
+
+                sfxGain = new Tone.Gain(gameState.sfxVolume * 0.45).toDestination();
+                whisperSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.08,
+                    octaves: 3,
+                    oscillator: { type: "sine" }
+                }).connect(sfxGain);
+
+                gameState.audioInitialized = true;
+            } catch (e) { console.warn("音效初始化失敗:", e); }
+        }
+
+        function playClickSfx() {
+            if (!gameState.audioInitialized) return;
+            try { whisperSynth.triggerAttackRelease("C2", "16n"); } catch (e) {}
+        }
+
+        function playInspectSfx() {
+            if (!gameState.audioInitialized) return;
+            try {
+                const chime = new Tone.Synth({ oscillator: { type: "triangle" }, envelope: { attack: 0.05, decay: 0.7, sustain: 0, release: 1 } }).connect(sfxGain);
+                chime.triggerAttackRelease("Eb4", "8n");
+                setTimeout(() => chime.triggerAttackRelease("D4", "4n"), 180);
+            } catch (e) {}
+        }
+
+        function playDeathSfx() {
+            if (!gameState.audioInitialized) return;
+            try {
+                const noise = new Tone.NoiseSynth({ noise: { type: "brown" }, envelope: { attack: 0.05, decay: 1.4, sustain: 0 } }).connect(sfxGain);
+                noise.triggerAttackRelease("1.2s");
+                whisperSynth.triggerAttackRelease("A0", "1n");
+            } catch (e) {}
+        }
+
+        // 第一人稱腳步聲 (沉重博物館回音)
+        function playFootstepSfx() {
+            if (!gameState.audioInitialized) return;
+            try {
+                const step = new Tone.MembraneSynth({
+                    pitchDecay: 0.04, octaves: 1.5,
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.005, decay: 0.14, sustain: 0, release: 0.1 }
+                }).connect(sfxGain);
+                step.triggerAttackRelease("G1", "16n");
+                setTimeout(() => step.triggerAttackRelease("F#1", "16n"), 360);
+                setTimeout(() => step.triggerAttackRelease("G1", "16n"), 720);
+            } catch (e) {}
+        }
+
+        // 輔助函式：生成附圖風格（炭筆素描紙質 + 混凝土牆 + 頂部射燈光錐 + 透視深邃走廊 + 地板反光）
+        function buildSketchCorridor(x, w, yTop = 155, yBot = 425) {
+            const innerPadX = w * 0.28;
+            const innerTop = yTop + 65;
+            const innerBot = yBot - 55;
+            const cx = x + w / 2;
+            return `
+                <g class="corridor-portal">
+                    <!-- 走廊深處純黑出口 -->
+                    <rect x="${x}" y="${yTop}" width="${w}" height="${yBot - yTop}" fill="#0c0c0b" stroke="#181715" stroke-width="3.5"/>
+                    <!-- 走廊天花板透視 -->
+                    <polygon points="${x},${yTop} ${x + w},${yTop} ${x + w - innerPadX},${innerTop} ${x + innerPadX},${innerTop}" fill="url(#ceilGrad)" stroke="#1a1917" stroke-width="1.5"/>
+                    <!-- 左側內牆透視 -->
+                    <polygon points="${x},${yTop} ${x + innerPadX},${innerTop} ${x + innerPadX},${innerBot} ${x},${yBot}" fill="url(#sideWallL)" stroke="#181715" stroke-width="1.5"/>
+                    <!-- 右側內牆透視 -->
+                    <polygon points="${x + w},${yTop} ${x + w - innerPadX},${innerTop} ${x + w - innerPadX},${innerBot} ${x + w},${yBot}" fill="url(#sideWallR)" stroke="#181715" stroke-width="1.5"/>
+                    <!-- 地板反光透視 -->
+                    <polygon points="${x},${yBot} ${x + w},${yBot} ${x + w - innerPadX},${innerBot} ${x + innerPadX},${innerBot}" fill="url(#corridorFloor)" stroke="#1e1c19" stroke-width="1.5"/>
+                    <!-- 走廊內射燈 -->
+                    <line x1="${cx}" y1="${yTop}" x2="${cx}" y2="${innerTop}" stroke="#1c1a17" stroke-width="1.2" opacity="0.65"/>
+                    <rect x="${cx - 4}" y="${yTop + 14}" width="8" height="10" fill="#181715"/>
+                    <ellipse cx="${cx}" cy="${yTop + 25}" rx="3.5" ry="1.8" fill="#efe2c2" opacity="0.9"/>
+                    <polygon points="${cx - 5},${yTop + 26} ${cx + 5},${yTop + 26} ${cx + 22},${yTop + 120} ${cx - 22},${yTop + 120}" fill="url(#spotBeam)" opacity="0.3"/>
+                    <!-- 深處黑暗漸層 -->
+                    <rect x="${x + innerPadX}" y="${innerTop}" width="${w - innerPadX * 2}" height="${innerBot - innerTop}" fill="#070706"/>
+                </g>`;
+        }
+
+        function buildComicRoomSVG({ doors = 3, itemsSvg = '' }) {
+            let doorPaths = '';
+            if (doors === 2) {
+                doorPaths = buildSketchCorridor(110, 128, 155, 425) + buildSketchCorridor(762, 128, 155, 425);
+            } else if (doors === 3) {
+                doorPaths = buildSketchCorridor(92, 124, 155, 425) + buildSketchCorridor(438, 124, 155, 425) + buildSketchCorridor(784, 124, 155, 425);
+            } else {
+                doorPaths = buildSketchCorridor(75, 108, 160, 425) + buildSketchCorridor(315, 108, 160, 425) + buildSketchCorridor(577, 108, 160, 425) + buildSketchCorridor(817, 108, 160, 425);
+            }
+
+            return `
+            <svg class="w-full h-full object-contain max-h-[82vh] shadow-2xl" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <!-- 素描紙邊框底色 -->
+                    <linearGradient id="wallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#4e4b45"/>
+                        <stop offset="35%" stop-color="#7c776e"/>
+                        <stop offset="85%" stop-color="#69645b"/>
+                        <stop offset="100%" stop-color="#4a4640"/>
+                    </linearGradient>
+                    <linearGradient id="ceilGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#383530"/>
+                        <stop offset="100%" stop-color="#171614"/>
+                    </linearGradient>
+                    <linearGradient id="sideWallL" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#5e5951"/>
+                        <stop offset="100%" stop-color="#1c1b18"/>
+                    </linearGradient>
+                    <linearGradient id="sideWallR" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#1c1b18"/>
+                        <stop offset="100%" stop-color="#5e5951"/>
+                    </linearGradient>
+                    <linearGradient id="floorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#5c564c"/>
+                        <stop offset="45%" stop-color="#6e6659"/>
+                        <stop offset="100%" stop-color="#33302a"/>
+                    </linearGradient>
+                    <linearGradient id="corridorFloor" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#7c7364"/>
+                        <stop offset="55%" stop-color="#3d3932"/>
+                        <stop offset="100%" stop-color="#0d0d0c"/>
+                    </linearGradient>
+                    <radialGradient id="spotCone" cx="50%" cy="20%" r="70%">
+                        <stop offset="0%" stop-color="#f2e4c4" stop-opacity="0.48"/>
+                        <stop offset="55%" stop-color="#c9b896" stop-opacity="0.16"/>
+                        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="spotBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#fff2d1" stop-opacity="0.5"/>
+                        <stop offset="100%" stop-color="#fff2d1" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- 泛黃素描紙外框 -->
+                <rect width="1000" height="560" fill="#e6decc"/>
+                <!-- 畫作主體 -->
+                <rect x="26" y="24" width="948" height="512" fill="url(#wallGrad)" stroke="#1a1815" stroke-width="2"/>
+                <!-- 天花板區塊 -->
+                <polygon points="26,24 974,24 920,86 80,86" fill="#4f4c46" stroke="#1d1b18" stroke-width="2"/>
+                <rect x="145" y="34" width="710" height="14" fill="none" stroke="#1d1b18" stroke-width="1.5" opacity="0.65"/>
+                <!-- 牆面水泥分割線 -->
+                <line x1="255" y1="86" x2="255" y2="425" stroke="#2d2b27" stroke-width="1.3" opacity="0.6"/>
+                <line x1="745" y1="86" x2="745" y2="425" stroke="#2d2b27" stroke-width="1.3" opacity="0.6"/>
+                <line x1="26" y1="245" x2="974" y2="245" stroke="#2d2b27" stroke-width="1.2" opacity="0.45"/>
+                <line x1="26" y1="340" x2="974" y2="340" stroke="#2d2b27" stroke-width="1.2" opacity="0.35"/>
+
+                <!-- 左右兩側炭筆濃陰影 -->
+                <rect x="26" y="24" width="65" height="401" fill="#0d0c0b" opacity="0.52"/>
+                <rect x="909" y="24" width="65" height="401" fill="#0d0c0b" opacity="0.52"/>
+
+                <!-- 頂部兩個軌道射燈與牆面光暈 -->
+                <g>
+                    <ellipse cx="305" cy="210" rx="145" ry="120" fill="url(#spotCone)"/>
+                    <rect x="297" y="48" width="14" height="22" fill="#21201d" stroke="#0c0b0a" stroke-width="1.5" transform="rotate(-12 304 59)"/>
+                    <ellipse cx="301" cy="70" rx="6" ry="3" fill="#fff0cc"/>
+                    <ellipse cx="695" cy="210" rx="145" ry="120" fill="url(#spotCone)"/>
+                    <rect x="689" y="48" width="14" height="22" fill="#21201d" stroke="#0c0b0a" stroke-width="1.5" transform="rotate(12 696 59)"/>
+                    <ellipse cx="699" cy="70" rx="6" ry="3" fill="#fff0cc"/>
+                </g>
+
+                <!-- 地板反光區塊 -->
+                <polygon points="26,425 974,425 974,536 26,536" fill="url(#floorGrad)" stroke="#1d1b18" stroke-width="2"/>
+                <!-- 地板透視磚縫與微光倒影 -->
+                <line x1="255" y1="425" x2="180" y2="536" stroke="#2d2a25" stroke-width="1.5" opacity="0.6"/>
+                <line x1="500" y1="425" x2="500" y2="536" stroke="#2d2a25" stroke-width="1.5" opacity="0.5"/>
+                <line x1="745" y1="425" x2="820" y2="536" stroke="#2d2a25" stroke-width="1.5" opacity="0.6"/>
+                <ellipse cx="305" cy="465" rx="90" ry="26" fill="#e8dac0" opacity="0.18"/>
+                <ellipse cx="695" cy="465" rx="90" ry="26" fill="#e8dac0" opacity="0.18"/>
+
+                <!-- 素描通道群 -->
+                ${doorPaths}
+
+                <!-- 細緻互動展品插畫層 -->
+                ${itemsSvg}
+
+                <!-- 模擬炭筆手繪邊框雜線 -->
+                <rect x="26" y="24" width="948" height="512" fill="none" stroke="#1c1a17" stroke-width="3" opacity="0.85"/>
+                <rect x="21" y="19" width="958" height="522" fill="none" stroke="#2c2924" stroke-width="1" stroke-dasharray="14 6 4 6" opacity="0.45"/>
+            </svg>`;
+        }
+
+        // 10 大關卡資料庫（難度逐關遞增）
+        const ROOMS = {
+            hall_01: {
+                id: 'hall_01', floor: 1, title: '第一展區：紅門序廳',
+                defaultText: '大門在你身後發出刺耳的鎖響。昏黃的軌道燈灑在泛黃的混凝土牆與反光地面上，門前堆著一份畫滿紅圈的舊報紙，上方掛鐘正滴著黑液。',
+                fallbackHint: '「……報紙的日期停在過去，流著黑液的鐘指著『左側』……」',
+                svg: buildComicRoomSVG({
+                    doors: 3, themeColor: '#b81d38',
+                    itemsSvg: `
+                        <!-- 復古泛黃舊報紙 (The New News) + 狂亂暗紅圓圈與驚嘆號 -->
+                        <g class="hotspot" onclick="inspectItem('hall_01', 'paper')" transform="translate(268, 398) rotate(-5)">
+                            <!-- 底部陰影 -->
+                            <ellipse cx="78" cy="76" rx="76" ry="12" fill="#14110e" opacity="0.55"/>
+                            <!-- 多層折疊紙邊 -->
+                            <polygon points="8,14 148,8 156,64 14,72" fill="#bfb08d" stroke="#26201a" stroke-width="2"/>
+                            <polygon points="6,11 144,5 152,61 10,68" fill="#cfc19f" stroke="#26201a" stroke-width="2"/>
+                            <!-- 報紙正面 -->
+                            <polygon points="4,8 140,2 148,58 8,64" fill="#e6dab8" stroke="#26201a" stroke-width="2.2"/>
+                            <!-- 泛黃水漬 -->
+                            <ellipse cx="32" cy="48" rx="18" ry="10" fill="#a88f65" opacity="0.35"/>
+                            <ellipse cx="118" cy="18" rx="14" ry="8" fill="#a88f65" opacity="0.3"/>
+                            <!-- 摺痕線 -->
+                            <line x1="72" y1="5" x2="78" y2="61" stroke="#6e5d46" stroke-width="1" opacity="0.55"/>
+                            <!-- 報紙標題 -->
+                            <text x="26" y="19" fill="#2b241d" font-family="'Cinzel', serif" font-size="11.5" font-weight="800" letter-spacing="0.5">The New News</text>
+                            <line x1="16" y1="22" x2="132" y2="17" stroke="#2b241d" stroke-width="1.2"/>
+                            <!-- 手繪新聞文字排線 -->
+                            <line x1="18" y1="28" x2="64" y2="26" stroke="#362e26" stroke-width="1.8" stroke-dasharray="6 2 3 2"/>
+                            <line x1="19" y1="33" x2="65" y2="31" stroke="#362e26" stroke-width="1.4" stroke-dasharray="4 3"/>
+                            <line x1="78" y1="25" x2="128" y2="23" stroke="#362e26" stroke-width="1.8" stroke-dasharray="8 2 4 2"/>
+                            <line x1="79" y1="30" x2="129" y2="28" stroke="#362e26" stroke-width="1.4" stroke-dasharray="5 2"/>
+                            <!-- 報紙小插圖框 -->
+                            <rect x="42" y="36" width="54" height="20" fill="#c7b999" stroke="#2b241d" stroke-width="1.2" transform="rotate(-2.5 69 46)"/>
+                            <path d="M46,52 L58,41 L70,48 L82,39 L92,50" fill="none" stroke="#2b241d" stroke-width="1.5"/>
+                            <!-- 狂亂暗紅圓圈與三個驚嘆號 -->
+                            <ellipse cx="76" cy="30" rx="64" ry="16" fill="none" stroke="#7d191e" stroke-width="2.2" transform="rotate(-2.5 76 30)" opacity="0.9"/>
+                            <ellipse cx="75" cy="31" rx="61" ry="14" fill="none" stroke="#991f24" stroke-width="1.4" transform="rotate(-1.5 75 31)" opacity="0.85"/>
+                            <path d="M122,12 L119,24 M128,11 L124,23 M134,12 L129,24" stroke="#7d191e" stroke-width="2.4" stroke-linecap="round"/>
+                            <circle cx="118" cy="28" r="1.6" fill="#7d191e"/>
+                            <circle cx="123" cy="27" r="1.6" fill="#7d191e"/>
+                            <circle cx="128" cy="28" r="1.6" fill="#7d191e"/>
+                            <text x="52" y="84" fill="#1c1814" font-size="11.5" font-weight="bold">舊報紙</text>
+                        </g>
+
+                        <!-- 斑駁裂紋羅馬數字掛鐘 + 滴落黑色黏液 -->
+                        <g class="hotspot" onclick="inspectItem('hall_01', 'clock')" transform="translate(500, 88)">
+                            <!-- 牆面陰影 -->
+                            <circle cx="2" cy="4" r="46" fill="#12100d" opacity="0.5"/>
+                            <!-- 雙層金屬生鏽外框 -->
+                            <circle cx="0" cy="0" r="44" fill="#4f4335" stroke="#1d1813" stroke-width="2.5"/>
+                            <circle cx="0" cy="0" r="39" fill="#d9cbb0" stroke="#2e251c" stroke-width="2"/>
+                            <!-- 泛黃汙漬與裂紋 -->
+                            <circle cx="-12" cy="8" r="16" fill="#b39c74" opacity="0.28"/>
+                            <path d="M-36,-10 L-18,-2 L-8,6 M14,-34 L10,-16 L24,-6 M-22,28 L-8,18 M18,16 L30,28" fill="none" stroke="#362c22" stroke-width="1" opacity="0.75"/>
+                            <!-- 刻度環 -->
+                            <circle cx="0" cy="0" r="34" fill="none" stroke="#2b2219" stroke-width="1.2"/>
+                            <!-- 羅馬數字 -->
+                            <g fill="#211b15" font-family="'Cinzel', serif" font-size="8.5" font-weight="800" text-anchor="middle" dominant-baseline="central">
+                                <text x="0" y="-26">XII</text>
+                                <text x="14" y="-22">I</text>
+                                <text x="23" y="-12">II</text>
+                                <text x="26" y="0">III</text>
+                                <text x="22" y="14">IV</text>
+                                <text x="13" y="23">V</text>
+                                <text x="0" y="26">VI</text>
+                                <text x="-13" y="23">VII</text>
+                                <text x="-22" y="13">VIII</text>
+                                <text x="-26" y="0">IX</text>
+                                <text x="-22" y="-13">X</text>
+                                <text x="-13" y="-22">XI</text>
+                            </g>
+                            <!-- 雕花黑色指針 (指向十二點與九點) -->
+                            <path d="M0,4 L0,-24 M-3,-12 L0,-16 L3,-12" fill="none" stroke="#14100d" stroke-width="2.4" stroke-linecap="round"/>
+                            <path d="M4,0 L-24,0 M-12,-3 L-16,0 L-12,3" fill="none" stroke="#14100d" stroke-width="2.8" stroke-linecap="round"/>
+                            <circle cx="0" cy="0" r="3.5" fill="#2e251c" stroke="#120e0b" stroke-width="1"/>
+                            <!-- 九點鐘方向滴落的濃稠黑色黏液 -->
+                            <path d="M-24,0 Q-20,6 -16,4 Q-12,18 -14,34 Q-15,46 -11,48 Q-7,46 -9,34 Q-10,16 -4,4 Q-10,1 -24,0 Z" fill="#170f0b" stroke="#080504" stroke-width="1"/>
+                            <path d="M-19,12 Q-21,28 -19,38 Q-17,40 -16,37 Q-16,24 -16,12 Z" fill="#170f0b"/>
+                            <ellipse cx="-11" cy="54" rx="2.2" ry="3.8" fill="#170f0b"/>
+                            <circle cx="-18" cy="44" r="1.4" fill="#170f0b"/>
+                            <circle cx="-6" cy="20" r="1.3" fill="#2b1c14"/>
+                        </g>`
+                }),
+                items: {
+                    paper: { name: '門前的舊報紙', text: '《The New News》的頭條被暗紅墨水瘋狂圈起：「館長失蹤案：切忌走入中央的門，唯有『左側』能聽見街道的雨聲。」' },
+                    clock: { name: '滴血黑液的掛鐘', text: '龜裂的羅馬數字掛鐘發出低沉的卡頓聲，濃稠的黑液順著時針滴落，指針死死指向「九點（左側）」。' }
+                },
+                choices: [
+                    { label: '左側紅門', next: 'hall_02' },
+                    { label: '中央紅門', death: true, deathTitle: '理智崩潰', deathReason: '中央的門後不是走廊，而是一隻睜開的巨大腥紅瞳孔。' },
+                    { label: '右側紅門', death: true, deathTitle: '黑暗吞噬', deathReason: '你踏入了無底的深淵，冰冷的暗影瞬間纏住了你的喉嚨。' }
+                ]
+            },
+
+            hall_02: {
+                id: 'hall_02', floor: 2, title: '第二展區：滴血畫廊',
+                defaultText: '兩側牆面掛滿了五官被刮花的油畫，地上殘留著尚未乾涸的黑色黏液。前方有兩扇半開的門。',
+                fallbackHint: '「……不要信任眼睛……尋找刻有『羽翼』而非『眼眸』的門……」',
+                svg: buildComicRoomSVG({
+                    doors: 2, themeColor: '#9e1930',
+                    itemsSvg: `
+                        <!-- 復古刮花油畫框 -->
+                        <g class="hotspot" onclick="inspectItem('hall_02', 'frame')">
+                            <rect x="438" y="156" width="124" height="154" fill="#3d3227" stroke="#1a1510" stroke-width="3"/>
+                            <rect x="448" y="166" width="104" height="134" fill="#cfc19f" stroke="#241d17" stroke-width="2"/>
+                            <path d="M460,218 Q500,185 540,218 Q500,250 460,218 Z" fill="#2b211a" stroke="#120e0b" stroke-width="2"/>
+                            <circle cx="500" cy="218" r="11" fill="#7d191e"/>
+                            <circle cx="500" cy="218" r="5" fill="#120e0b"/>
+                            <path d="M454,175 L542,285 M458,280 L538,180" stroke="#1c1510" stroke-width="1.5" opacity="0.65"/>
+                            <text x="466" y="330" fill="#1c1814" font-size="12" font-weight="bold">刮花油畫</text>
+                        </g>
+                        <!-- 撕碎泛黃導覽卡 -->
+                        <g class="hotspot" onclick="inspectItem('hall_02', 'note')">
+                            <polygon points="448,430 538,422 544,474 454,480" fill="#e6dab8" stroke="#26201a" stroke-width="2.2"/>
+                            <line x1="460" y1="442" x2="526" y2="437" stroke="#2b241d" stroke-width="1.8" stroke-dasharray="6 2"/>
+                            <line x1="462" y1="454" x2="522" y2="449" stroke="#7d191e" stroke-width="2"/>
+                            <text x="468" y="498" fill="#1c1814" font-size="11.5" font-weight="bold">導覽卡</text>
+                        </g>`
+                }),
+                items: {
+                    frame: { name: '刮花的油畫', text: '畫框背面用指甲刻著一行字：「左邊的門裡裝著千雙眼睛；右邊的門外有飛翔的影子。」' },
+                    note: { name: '撕碎的導覽卡', text: '「本館禁止與『注視』同行。欲往下一展區，請背對瞳孔，走向『右側』。」' }
+                },
+                choices: [
+                    { label: '左側：瞳孔之門', death: true, deathTitle: '黏液襲擊', deathReason: '無數滾燙的黑色黏液從畫框中噴湧而出，將你徹底淹沒。' },
+                    { label: '右側：羽翼之門', next: 'hall_03' }
+                ]
+            },
+
+            hall_03: {
+                id: 'hall_03', floor: 3, title: '第三展區：逆時鐘廳',
+                defaultText: '地面反射出冷冽微光。三扇門上分別標著不同的羅馬數字，牆角有一本攤開的警衛值班表。',
+                fallbackHint: '「……奇數帶來毀滅，唯獨『IV』並非奇數，也不是三……」',
+                svg: buildComicRoomSVG({
+                    doors: 3, themeColor: '#c4213e',
+                    itemsSvg: `
+                        <!-- 泛黃警衛值班表 -->
+                        <g class="hotspot" onclick="inspectItem('hall_03', 'logbook')">
+                            <polygon points="318,418 424,412 432,472 326,478" fill="#e6dab8" stroke="#26201a" stroke-width="2.2"/>
+                            <line x1="371" y1="415" x2="379" y2="475" stroke="#594a38" stroke-width="1.5"/>
+                            <line x1="330" y1="432" x2="364" y2="430" stroke="#2b241d" stroke-width="1.5"/>
+                            <line x1="384" y1="428" x2="416" y2="426" stroke="#7d191e" stroke-width="1.8"/>
+                            <text x="348" y="496" fill="#1c1814" font-size="11.5" font-weight="bold">值班表</text>
+                        </g>
+                        <text x="142" y="138" fill="#1f1a15" font-family="'Cinzel', serif" font-size="22" font-weight="800">III</text>
+                        <text x="486" y="138" fill="#1f1a15" font-family="'Cinzel', serif" font-size="22" font-weight="800">IV</text>
+                        <text x="826" y="138" fill="#1f1a15" font-family="'Cinzel', serif" font-size="22" font-weight="800">VII</text>`
+                }),
+                items: {
+                    logbook: { name: '警衛值班表', text: '最後一筆記錄寫著：「凌晨三點與七點都有怪聲從門後傳來……只有『偶數』的那扇門是安靜的。」' }
+                },
+                choices: [
+                    { label: '左門：III', death: true, deathTitle: '被黑暗吞噬', deathReason: '你推開 III 號門的瞬間，牆壁像野獸的嘴一樣合攏。' },
+                    { label: '中門：IV', next: 'hall_04' },
+                    { label: '右門：VII', death: true, deathTitle: '黏液襲擊', deathReason: 'VII 號門後只有倒懸的黑色肉塊與滴落的酸液。' }
+                ]
+            },
+
+            hall_04: {
+                id: 'hall_04', floor: 4, title: '第四展區：標本與骸骨',
+                defaultText: '空氣中瀰漫著濃重的福馬林氣味。桌上擺著一盞碎裂的玻璃燈，三扇門前各自留有腳印。',
+                fallbackHint: '「……只有『向內凹陷』的腳印才是活人離開的方向……」',
+                svg: buildComicRoomSVG({
+                    doors: 3, themeColor: '#8f172c',
+                    itemsSvg: `
+                        <!-- 乾涸黑色腳印 -->
+                        <g class="hotspot" onclick="inspectItem('hall_04', 'footprints')">
+                            <ellipse cx="775" cy="442" rx="14" ry="8" fill="#1a1410" opacity="0.85"/>
+                            <ellipse cx="812" cy="456" rx="14" ry="8" fill="#1a1410" opacity="0.85"/>
+                            <ellipse cx="848" cy="440" rx="12" ry="7" fill="#1a1410" opacity="0.8"/>
+                            <text x="772" y="482" fill="#1c1814" font-size="11.5" font-weight="bold">乾涸腳印</text>
+                        </g>
+                        <!-- 復古碎裂玻璃提燈 -->
+                        <g class="hotspot" onclick="inspectItem('hall_04', 'lamp')">
+                            <rect x="484" y="454" width="32" height="12" rx="3" fill="#4f4335" stroke="#1a1510" stroke-width="2"/>
+                            <circle cx="500" cy="436" r="19" fill="#e6dab8" stroke="#241d17" stroke-width="2.2" opacity="0.85"/>
+                            <path d="M490,424 L504,442 M508,426 L494,446" stroke="#1c1510" stroke-width="1.5"/>
+                            <text x="472" y="486" fill="#1c1814" font-size="11.5" font-weight="bold">碎玻璃燈</text>
+                        </g>`
+                }),
+                items: {
+                    footprints: { name: '右門前的腳印', text: '這排腳印全都是「倒退著走進右門」，彷彿有什麼東西拖著受害者進去。' },
+                    lamp: { name: '碎裂的玻璃燈', text: '燈座底部壓著一張紙條：「左門無地板，右門藏拖影。唯有中間，能聽見海浪的低語。」' }
+                },
+                choices: [
+                    { label: '左門', death: true, deathTitle: '墜入深淵', deathReason: '左門後方沒有任何地板，你跌入了無盡的黑暗。' },
+                    { label: '中門', next: 'hall_05' },
+                    { label: '右門', death: true, deathTitle: '拖入陰影', deathReason: '一雙乾枯的黑手突然伸出，將你倒著拖進了門縫裡。' }
+                ]
+            },
+
+            hall_05: {
+                id: 'hall_05', floor: 5, title: '第五展區：星象迷陣',
+                defaultText: '難度開始上升。牆上出現了四扇深邃的走廊入口，地板中央的星盤刻著詭異的算式。',
+                fallbackHint: '「……二加二不是四，在這個瘋狂的博物館裡，答案指向『第三扇門』……」',
+                svg: buildComicRoomSVG({
+                    doors: 4, themeColor: '#ad1b35',
+                    itemsSvg: `
+                        <!-- 復古黃銅星象盤 -->
+                        <g class="hotspot" onclick="inspectItem('hall_05', 'astrolabe')">
+                            <circle cx="500" cy="462" r="36" fill="#d9cbb0" stroke="#241d17" stroke-width="3"/>
+                            <circle cx="500" cy="462" r="26" fill="none" stroke="#4f4335" stroke-width="2"/>
+                            <polygon points="500,428 510,456 534,462 510,468 500,494 490,468 466,462 490,456" fill="none" stroke="#7d191e" stroke-width="1.8"/>
+                            <text x="478" y="514" fill="#1c1814" font-size="11.5" font-weight="bold">星象盤</text>
+                        </g>
+                        <text x="122" y="142" fill="#1f1a15" font-family="'Cinzel', serif" font-size="19" font-weight="800">1</text>
+                        <text x="364" y="142" fill="#1f1a15" font-family="'Cinzel', serif" font-size="19" font-weight="800">2</text>
+                        <text x="626" y="142" fill="#1f1a15" font-family="'Cinzel', serif" font-size="19" font-weight="800">3</text>
+                        <text x="866" y="142" fill="#1f1a15" font-family="'Cinzel', serif" font-size="19" font-weight="800">4</text>`
+                }),
+                items: {
+                    astrolabe: { name: '破碎星象盤', text: '背面的血字寫著：「一為死、二為盲、四為空。唯有『三』位一體的星辰指引出路。」' }
+                },
+                choices: [
+                    { label: '1 號門', death: true, deathTitle: '被黑暗吞噬', deathReason: '一號門象徵終結，你的意識瞬間熄滅。' },
+                    { label: '2 號門', death: true, deathTitle: '永恆失明', deathReason: '門後的紅光灼燒了你的雙眼，再也看不見任何出口。' },
+                    { label: '3 號門', next: 'hall_06' },
+                    { label: '4 號門', death: true, deathTitle: '虛無吞噬', deathReason: '門後什麼都沒有，連重力都不存在。' }
+                ]
+            },
+
+            hall_06: {
+                id: 'hall_06', floor: 6, title: '第六展區：無聲鏡廊',
+                defaultText: '這裡有四扇門，每一扇門旁都立著碎裂的鏡面。鏡子裡的你，似乎沒有跟著你一起眨眼。',
+                fallbackHint: '「……最靠近『紅月』的那一面，也就是最『右側』的門……」',
+                svg: buildComicRoomSVG({
+                    doors: 4, themeColor: '#7a1225',
+                    itemsSvg: `
+                        <!-- 復古碎裂立鏡 -->
+                        <g class="hotspot" onclick="inspectItem('hall_06', 'mirror')">
+                            <rect x="448" y="186" width="104" height="172" fill="#3d3227" stroke="#1a1510" stroke-width="3"/>
+                            <rect x="458" y="196" width="84" height="152" fill="#9ea39e" stroke="#241d17" stroke-width="2"/>
+                            <path d="M460,206 L536,340 M505,198 L475,305" stroke="#1a1510" stroke-width="2"/>
+                            <path d="M510,275 L532,268" stroke="#7d191e" stroke-width="2.5"/>
+                            <text x="470" y="378" fill="#1c1814" font-size="11.5" font-weight="bold">碎裂鏡面</text>
+                        </g>`
+                }),
+                items: {
+                    mirror: { name: '碎裂的鏡面', text: '鏡中的倒影抬起手，指向了畫面最右邊的「4 號門」，嘴型無聲地說著：「快走。」' }
+                },
+                choices: [
+                    { label: '1 號門', death: true, deathTitle: '鏡中囚徒', deathReason: '你的靈魂被拉進了鏡子，換成了另一個怪物走出來。' },
+                    { label: '2 號門', death: true, deathTitle: '黏液襲擊', deathReason: '黑色的黏液順著玻璃碎裂聲淹沒了你的全身。' },
+                    { label: '3 號門', death: true, deathTitle: '黑暗吞噬', deathReason: '無盡的黑暗將你的聲音徹底吞沒。' },
+                    { label: '4 號門', next: 'hall_07' }
+                ]
+            },
+
+            hall_07: {
+                id: 'hall_07', floor: 7, title: '第七展區：禁忌書庫',
+                defaultText: '泛黃的書頁散落滿地。這裡的謎題不再直接給出左右，而是需要你理解禁書上的暗號。',
+                fallbackHint: '「……『首』即開端，也就是『1 號門』……」',
+                svg: buildComicRoomSVG({
+                    doors: 4, themeColor: '#b81d38',
+                    itemsSvg: `
+                        <!-- 泛黃古老禁書 -->
+                        <g class="hotspot" onclick="inspectItem('hall_07', 'tome')">
+                            <polygon points="248,430 356,422 368,476 260,484" fill="#4f3d2f" stroke="#1a1510" stroke-width="2.5"/>
+                            <polygon points="256,428 352,421 362,470 266,477" fill="#e6dab8" stroke="#26201a" stroke-width="2"/>
+                            <line x1="274" y1="440" x2="342" y2="435" stroke="#7d191e" stroke-width="2"/>
+                            <line x1="276" y1="452" x2="344" y2="447" stroke="#2b241d" stroke-width="1.5" stroke-dasharray="6 2"/>
+                            <text x="282" y="502" fill="#1c1814" font-size="11.5" font-weight="bold">古老禁書</text>
+                        </g>`
+                }),
+                items: {
+                    tome: { name: '古老禁書', text: '泛黃的書頁上用暗紅墨水寫著：「在第七重迴廊裡，『萬物之首』才是逃離循環的起點。」' }
+                },
+                choices: [
+                    { label: '1 號門 (首)', next: 'hall_08' },
+                    { label: '2 號門', death: true, deathTitle: '被黑暗吞噬', deathReason: '你選錯了章節，被永遠困在書頁的夾縫中。' },
+                    { label: '3 號門', death: true, deathTitle: '黏液襲擊', deathReason: '書庫的陰影化作黏液將你拖入地底。' },
+                    { label: '4 號門', death: true, deathTitle: '理智崩潰', deathReason: '你的腦海被無數不可名狀的文字塞滿。' }
+                ]
+            },
+
+            hall_08: {
+                id: 'hall_08', floor: 8, title: '第八展區：深海祭壇',
+                defaultText: '空氣變得極度濕潤且帶有海腥味。你距離出口越來越近了，但壓迫感也達到頂點。',
+                fallbackHint: '「……兩側皆是死路，在『2 號』與『3 號』之中，尋找『偶數』……」',
+                svg: buildComicRoomSVG({
+                    doors: 4, themeColor: '#6b0f1f',
+                    itemsSvg: `
+                        <!-- 龜裂石製祭壇 -->
+                        <g class="hotspot" onclick="inspectItem('hall_08', 'altar')">
+                            <polygon points="442,476 558,476 540,418 460,418" fill="#595349" stroke="#1a1510" stroke-width="2.5"/>
+                            <path d="M472,418 L484,446 L478,476 M524,424 L516,456" stroke="#211d18" stroke-width="1.5"/>
+                            <path d="M486,442 L514,442 M500,428 L500,456" stroke="#7d191e" stroke-width="2"/>
+                            <text x="470" y="496" fill="#1c1814" font-size="11.5" font-weight="bold">石製祭壇</text>
+                        </g>`
+                }),
+                items: {
+                    altar: { name: '石製祭壇', text: '祭壇上刻著：「外圍兩門（1與4）通往深淵；內側兩門中，唯獨『雙生之偶』能承受海風。」' }
+                },
+                choices: [
+                    { label: '1 號門', death: true, deathTitle: '黑暗吞噬', deathReason: '外圍的門沒有任何空氣，瞬間奪走了你的呼吸。' },
+                    { label: '2 號門', next: 'hall_09' },
+                    { label: '3 號門', death: true, deathTitle: '黏液襲擊', deathReason: '腥臭的黑色黏液從門縫湧出，將你吞沒。' },
+                    { label: '4 號門', death: true, deathTitle: '深海溺斃', deathReason: '冰冷的黑色海水淹沒了整座展廳。' }
+                ]
+            },
+
+            hall_09: {
+                id: 'hall_09', floor: 9, title: '第九展區：無面迴廊',
+                defaultText: '倒數第二個展區。四尊黑影彷彿在門後低語。檢查地上的殘骸，做出慎重的選擇。',
+                fallbackHint: '「……避開偶數與最左邊，只剩下『3 號門』……」',
+                svg: buildComicRoomSVG({
+                    doors: 4, themeColor: '#9e1930',
+                    itemsSvg: `
+                        <!-- 染血殘骸與遺言紙條 -->
+                        <g class="hotspot" onclick="inspectItem('hall_09', 'scrap')">
+                            <path d="M628,434 Q670,418 712,438 L704,474 Q660,482 622,468 Z" fill="#cfc19f" stroke="#241d17" stroke-width="2.2"/>
+                            <ellipse cx="656" cy="450" rx="18" ry="12" fill="#7d191e" opacity="0.65"/>
+                            <text x="646" y="496" fill="#1c1814" font-size="11.5" font-weight="bold">染血殘骸</text>
+                        </g>`
+                }),
+                items: {
+                    scrap: { name: '染血的衣服殘骸', text: '口袋裡的紙條寫著最後的遺言：「偶數皆亡，極左亦死。我差一點就走到第 3 扇門了……」' }
+                },
+                choices: [
+                    { label: '1 號門', death: true, deathTitle: '黑暗吞噬', deathReason: '極左的門後只有無邊的寂靜與寒冷。' },
+                    { label: '2 號門', death: true, deathTitle: '黏液襲擊', deathReason: '黑色的觸手與黏液從上方撲了下來。' },
+                    { label: '3 號門', next: 'hall_10' },
+                    { label: '4 號門', death: true, deathTitle: '理智崩潰', deathReason: '門後傳來無數尖嘯，撕裂了你的思緒。' }
+                ]
+            },
+
+            hall_10: {
+                id: 'hall_10', floor: 10, title: '第十展區：最後之門',
+                defaultText: '你終於抵達了博物館的盡頭。兩條深邃的走廊矗立在眼前，右側似乎隱約傳來海浪拍打礁石的聲音……',
+                fallbackHint: '「……右側的門縫正吹出冰冷的『海風』，推開它，迎接你的結局吧……」',
+                svg: buildComicRoomSVG({
+                    doors: 2, themeColor: '#d92946',
+                    itemsSvg: `
+                        <!-- 龜裂最終石碑 -->
+                        <g class="hotspot" onclick="inspectItem('hall_10', 'tablet')">
+                            <polygon points="436,480 564,480 546,412 454,412" fill="#595349" stroke="#1a1510" stroke-width="2.5"/>
+                            <path d="M466,412 L480,448 L472,480 M532,420 L520,455" stroke="#211d18" stroke-width="1.5"/>
+                            <text x="470" y="454" fill="#7d191e" font-family="'Cinzel', serif" font-size="13" font-weight="800">FINIS</text>
+                            <text x="470" y="500" fill="#1c1814" font-size="11.5" font-weight="bold">最終石碑</text>
+                        </g>`
+                }),
+                items: {
+                    tablet: { name: '最終石碑', text: '「向左，你將永遠留為館藏；向右，你將聽見大海的嘆息，重獲『自由』。」' }
+                },
+                choices: [
+                    { label: '左側：沉寂之門', death: true, deathTitle: '永恆館藏', deathReason: '你被永遠封存在第十展區，成為了博物館裡新的一尊無名雕像。' },
+                    { label: '右側：海風之門', ending: true }
+                ]
+            }
+        };
+
+        // 4. UI 渲染函式
+        const startScreen = document.getElementById('start-screen');
+        const topBar = document.getElementById('top-bar');
+        const gameStage = document.getElementById('game-stage');
+        const walkBobWrapper = document.getElementById('walk-bob-wrapper');
+        const sceneContainer = document.getElementById('scene-container');
+        const roomTitle = document.getElementById('room-title');
+        const saveIndicator = document.getElementById('save-indicator');
+        const dialogueSpeaker = document.getElementById('dialogue-speaker');
+        const dialogueText = document.getElementById('dialogue-text');
+        const choicesContainer = document.getElementById('choices-container');
+        let isTransitioning = false;
+
+        function loadRoom(roomId) {
+            const room = ROOMS[roomId];
+            if (!room) return;
+            gameState.currentRoomId = roomId;
+            gameState.lastCheckpointId = roomId;
+
+            // 重置第一人稱推進動畫
+            sceneContainer.classList.remove('walking-into-corridor');
+            walkBobWrapper.classList.remove('walk-bob-active');
+            sceneContainer.style.transformOrigin = '50% 50%';
+            sceneContainer.style.transform = 'scale(1)';
+            sceneContainer.style.opacity = '1';
+            sceneContainer.style.filter = 'none';
+            isTransitioning = false;
+
+            roomTitle.textContent = room.title;
+            saveIndicator.textContent = `存檔點已記錄 (${room.floor} / 10)`;
+            sceneContainer.innerHTML = room.svg;
+            dialogueSpeaker.classList.add('hidden');
+            dialogueText.textContent = room.defaultText;
+
+            choicesContainer.innerHTML = '';
+            room.choices.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.textContent = choice.label;
+                btn.className = 'px-4 py-2 rounded bg-[#36322c] hover:bg-[#8a162a] border border-[#1a1815] text-[#f5eedc] text-xs md:text-sm font-bold tracking-wide transition cursor-pointer shadow';
+                btn.onclick = () => handleChoice(choice, idx, room.choices.length);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        window.inspectItem = function(roomId, itemKey) {
+            if (isTransitioning) return;
+            playInspectSfx();
+            const room = ROOMS[roomId];
+            const item = room.items[itemKey];
+            if (!item) return;
+            dialogueSpeaker.textContent = `【觀察】${item.name}`;
+            dialogueSpeaker.classList.remove('hidden');
+            dialogueText.textContent = item.text;
+        };
+
+        // 第一人稱視角往所選通道走入
+        function getCorridorOrigin(idx, total) {
+            if (total === 2) return idx === 0 ? '18% 52%' : '82% 52%';
+            if (total === 3) return idx === 0 ? '16% 52%' : (idx === 1 ? '50% 52%' : '84% 52%');
+            if (total === 4) {
+                const xs = ['13%', '37%', '63%', '87%'];
+                return `${xs[idx] || '50%'} 52%`;
+            }
+            return '50% 52%';
+        }
+
+        function handleChoice(choice, idx = 0, total = 3) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            playClickSfx();
+            playFootstepSfx();
+
+            // 停用按鈕防止重複點擊
+            Array.from(choicesContainer.children).forEach(b => b.disabled = true);
+            dialogueSpeaker.textContent = '【行動】';
+            dialogueSpeaker.classList.remove('hidden');
+            dialogueText.textContent = `你屏住呼吸，一步步走入「${choice.label}」深處……`;
+
+            // 設定攝影機推進焦點並啟動第一人稱走路動畫
+            sceneContainer.style.transformOrigin = getCorridorOrigin(idx, total);
+            sceneContainer.classList.add('walking-into-corridor');
+            walkBobWrapper.classList.add('walk-bob-active');
+            sceneContainer.style.transform = 'scale(3.1)';
+            sceneContainer.style.opacity = '0.08';
+
+            setTimeout(() => {
+                if (choice.death) triggerDeath(choice.deathTitle, choice.deathReason);
+                else if (choice.ending) triggerEnding();
+                else if (choice.next) loadRoom(choice.next);
+            }, 1250);
+        }
+
+        function triggerDeath(title, reason) {
+            playDeathSfx();
+            const deathScreen = document.getElementById('death-screen');
+            document.getElementById('death-title').textContent = title;
+            document.getElementById('death-reason').textContent = reason;
+            deathScreen.classList.remove('hidden');
+            deathScreen.classList.add('death-anim');
+        }
+
+        document.getElementById('btn-respawn').addEventListener('click', () => {
+            playClickSfx();
+            const deathScreen = document.getElementById('death-screen');
+            deathScreen.classList.add('hidden');
+            deathScreen.classList.remove('death-anim');
+            loadRoom(gameState.lastCheckpointId);
+        });
+
+        function triggerEnding() {
+            gameStage.classList.add('hidden');
+            topBar.classList.add('hidden');
+            document.getElementById('ending-screen').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-restart-all').addEventListener('click', () => {
+            playClickSfx();
+            document.getElementById('ending-screen').classList.add('hidden');
+            gameStage.classList.remove('hidden');
+            topBar.classList.remove('hidden');
+            loadRoom('hall_01');
+        });
+
+        document.getElementById('btn-start-game').addEventListener('click', async () => {
+            await initAudio();
+            playClickSfx();
+            startScreen.classList.add('opacity-0');
+            setTimeout(() => {
+                startScreen.classList.add('hidden');
+                topBar.classList.remove('hidden');
+                gameStage.classList.remove('hidden');
+                loadRoom('hall_01');
+            }, 800);
+        });
+
+        // 彈窗控制：筆記本、設定、謎之聲
+        const modalNotebook = document.getElementById('modal-notebook');
+        const modalVoice = document.getElementById('modal-voice');
+        const modalSettings = document.getElementById('modal-settings');
+        const notebookInput = document.getElementById('notebook-input');
+
+        notebookInput.value = localStorage.getItem('nameless_notes') || '';
+        notebookInput.addEventListener('input', () => localStorage.setItem('nameless_notes', notebookInput.value));
+
+        document.getElementById('btn-notebook').onclick = () => { playClickSfx(); modalNotebook.classList.remove('hidden'); };
+        document.getElementById('close-notebook').onclick = () => { playClickSfx(); modalNotebook.classList.add('hidden'); };
+        document.getElementById('btn-voice').onclick = () => { playClickSfx(); modalVoice.classList.remove('hidden'); };
+        document.getElementById('close-voice').onclick = () => { playClickSfx(); modalVoice.classList.add('hidden'); };
+        document.getElementById('btn-settings').onclick = () => { playClickSfx(); modalSettings.classList.remove('hidden'); };
+        document.getElementById('close-settings').onclick = () => { playClickSfx(); modalSettings.classList.add('hidden'); };
+
+        // 音量滑桿
+        document.getElementById('bgm-volume').addEventListener('input', (e) => {
+            const val = e.target.value / 100;
+            gameState.bgmVolume = val;
+            document.getElementById('bgm-vol-label').textContent = `${e.target.value}%`;
+            if (typeof bgmGain !== 'undefined' && bgmGain) bgmGain.gain.rampTo(val * 0.28, 0.1);
+        });
+
+        document.getElementById('sfx-volume').addEventListener('input', (e) => {
+            const val = e.target.value / 100;
+            gameState.sfxVolume = val;
+            document.getElementById('sfx-vol-label').textContent = `${e.target.value}%`;
+            if (typeof sfxGain !== 'undefined' && sfxGain) sfxGain.gain.rampTo(val * 0.45, 0.1);
+        });
+
+        // API Key 測試
+        const apiKeyInput = document.getElementById('api-key-input');
+        const apiTestStatus = document.getElementById('api-test-status');
+        apiKeyInput.value = gameState.apiKey;
+        apiKeyInput.addEventListener('input', () => {
+            gameState.apiKey = apiKeyInput.value.trim();
+            localStorage.setItem('nameless_api_key', gameState.apiKey);
+        });
+
+        document.getElementById('btn-test-api').addEventListener('click', async () => {
+            playClickSfx();
+            const key = apiKeyInput.value.trim();
+            if (!key) { apiTestStatus.innerHTML = '<span class="text-yellow-400">請先輸入 API Key。</span>'; return; }
+            apiTestStatus.innerHTML = '<span class="text-gray-400">正在連線……</span>';
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: "請只回覆「連線成功」四個字" }] }] })
+                });
+                apiTestStatus.innerHTML = res.ok
+                    ? '<span class="text-emerald-400">✓ 連線成功！謎之聲已聽見你的呼喚。</span>'
+                    : `<span class="text-red-400">✕ 連線失敗（狀態碼：${res.status}）</span>`;
+            } catch (err) {
+                apiTestStatus.innerHTML = '<span class="text-red-400">✕ 網路連線異常。</span>';
+            }
+        });
+
+        // 謎之聲 AI 提示系統
+        const voiceChatLog = document.getElementById('voice-chat-log');
+        const voiceInput = document.getElementById('voice-input');
+        const btnSendVoice = document.getElementById('btn-send-voice');
+
+        function appendVoiceMessage(text, isUser = false) {
+            const div = document.createElement('div');
+            div.className = isUser
+                ? 'p-2.5 rounded bg-[#211014] border border-gray-700 text-gray-200 ml-8 text-right'
+                : 'p-3 rounded bg-[#1a070b] border border-[#b81d38]/60 text-[#f5b8c2] italic mr-6 leading-relaxed eldritch-text';
+            div.textContent = text;
+            voiceChatLog.appendChild(div);
+            voiceChatLog.scrollTop = voiceChatLog.scrollHeight;
+        }
+
+        async function askTheVoice() {
+            const question = voiceInput.value.trim();
+            if (!question) return;
+            playClickSfx();
+            voiceInput.value = '';
+            appendVoiceMessage(question, true);
+
+            const room = ROOMS[gameState.currentRoomId];
+            const key = gameState.apiKey.trim();
+            if (!key) {
+                setTimeout(() => appendVoiceMessage(`（未連結 API Key）${room.fallbackHint}`, false), 600);
+                return;
+            }
+
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'text-xs text-[#e62e4d] italic animate-pulse';
+            loadingDiv.textContent = '……黑霧正緩慢聚攏……';
+            voiceChatLog.appendChild(loadingDiv);
+            voiceChatLog.scrollTop = voiceChatLog.scrollHeight;
+
+            try {
+                const systemPrompt = `你是克蘇魯世界觀博物館中的「謎之聲」。聲音低沉、詭異、帶有壓迫感。目前玩家在：${room.title}（第${room.floor}關/共10關）。提示方向：${room.fallbackHint}。請以60字內繁體中文隱晦提示。`;
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                        contents: [{ parts: [{ text: question }] }]
+                    })
+                });
+                loadingDiv.remove();
+                if (res.ok) {
+                    const data = await res.json();
+                    appendVoiceMessage(data?.candidates?.[0]?.content?.parts?.[0]?.text || room.fallbackHint, false);
+                } else {
+                    appendVoiceMessage(`……受到未知干擾……${room.fallbackHint}`, false);
+                }
+            } catch (e) {
+                loadingDiv.remove();
+                appendVoiceMessage(`……迷霧太濃……${room.fallbackHint}`, false);
+            }
+        }
+
+        btnSendVoice.addEventListener('click', askTheVoice);
+        voiceInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') askTheVoice(); });
+    </script>
+</body>
+</html>
