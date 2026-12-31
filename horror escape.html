@@ -1095,7 +1095,7 @@
             voiceChatLog.scrollTop = voiceChatLog.scrollHeight;
 
             try {
-                const systemPrompt = `你是克蘇魯世界觀博物館中的「謎之聲」。聲音低沉、詭異、帶有壓迫感。目前玩家在：${room.title}（第${room.floor}關/共10關）。提示方向：${room.fallbackHint}。請以60字內繁體中文隱晦提示。`;
+                const systemPrompt = `你是克蘇魯世界觀博物館中的「謎之聲」。聲音低沉、詭異、帶有壓迫感。目前玩家在：${room.title}（第${room.floor}關/共10關）。提示方向：${room.fallbackHint}。請以60字內繁體中文隱晦提示，禁止直接說出答案。`;
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
