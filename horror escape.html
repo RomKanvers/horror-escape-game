@@ -156,8 +156,8 @@
                 無名館藏
             </h1>
             <p class="text-sm md:text-base text-gray-300 leading-relaxed mb-10">
-                你意外走進了一座不在地圖上的怪異博物館。<br>
-                背後的大門已經反鎖，走廊深處傳來低沉的呼吸聲。<br>
+                你到一處小鎮旅遊，走進一座博物館。<br>
+                卻走進了一處陌生的展間，找不到剛剛進來的出入口。<br>
                 觀察展品、記下線索、選擇正確的通道——別被黑暗吞噬。
             </p>
             <button id="btn-start-game" class="px-10 py-3.5 rounded bg-[#b81d38] hover:bg-[#e62e4d] border-2 border-[#f5eedc]/40 text-white font-bold tracking-[0.25em] shadow-[0_0_25px_rgba(184,29,56,0.75)] transition transform hover:scale-105 cursor-pointer">
@@ -258,8 +258,8 @@
 
         <div class="relative z-10 max-w-2xl px-6 text-center fade-in">
             <p class="text-base md:text-lg text-gray-200 leading-loose mb-6 drop-shadow-[0_2px_10px_rgba(0,0,0,1)]">
-                你推開第十展區的最後一扇門，腥鹹刺骨的海風瞬間灌入肺部。<br>
-                門外並沒有霓虹燈，也沒有來時的街道。<br>
+                你推踏入最後的通道，腥鹹刺骨的海風瞬間灌入肺部。<br>
+                通道外沒有霓虹燈，也沒有來時的街道。<br>
                 天空高懸著一輪病態的暗紅，腳下是一座孤懸於死海中的荒蕪島嶼。<br>
                 扭曲的巨石遺跡沉默矗立，沒有半點人類的蹤影……
             </p>
@@ -473,7 +473,6 @@
             let doorPaths = '';
             let bgImageTag = '';
 
-            // 依通道數量套用使用者指定的背景圖片 (3通道與2通道)
             // 依通道數量套用使用者指定的背景圖片 (3通道、2通道與4通道)
             if (doors === 3) {
                 bgImageTag = `<image href="https://romkanvers.github.io/horror-escape-game/assets/background%203halls.jpeg" x="0" y="0" width="1000" height="560" preserveAspectRatio="xMidYMid slice" />`;
@@ -588,8 +587,8 @@
         // 10 大關卡資料庫（難度逐關遞增）
         const ROOMS = {
             hall_01: {
-                id: 'hall_01', floor: 1, title: '第一展區：紅門序廳',
-                defaultText: '大門在你身後發出刺耳的鎖響。昏黃的軌道燈灑在泛黃的混凝土牆與反光地面上，門前堆著一份畫滿紅圈的舊報紙，上方掛鐘正滴著黑液。',
+                id: 'hall_01', floor: 1, title: '第一展區',
+                defaultText: '一轉頭，身後的出入口消失了，昏黃的軌道燈灑在混凝土牆與大理石地面上，地上有一份上週的報紙，上方掛鐘正滴著某種黑色液體。',
                 fallbackHint: '「……報紙的日期停在過去，流著黑液的鐘指著『左側』……」',
                 svg: buildComicRoomSVG({
                     doors: 3, themeColor: '#b81d38',
@@ -608,20 +607,20 @@
                         </g>`
                 }),
                 items: {
-                    paper: { name: '門前的舊報紙', text: '《The New News》的頭條被暗紅墨水瘋狂圈起：「館長失蹤案：切忌走入中央的門，唯有『左側』能聽見街道的雨聲。」' },
-                    clock: { name: '滴血黑液的掛鐘', text: '龜裂的羅馬數字掛鐘發出低沉的卡頓聲，濃稠的黑液順著時針滴落，指針死死指向「九點（左側）」。' }
+                    paper: { name: '門前的舊報紙', text: '頭條標題被紅墨水圈起：『敦威治歷史博物館館長離奇失蹤？館方緊急封閉部分出入口』' },
+                    clock: { name: '滴血黑液的掛鐘', text: '指針發出低沉的卡頓聲，時針死死指向九點方向。' }
                 },
                 choices: [
-                    { label: '左側紅門', next: 'hall_02' },
-                    { label: '中央紅門', death: true, deathTitle: '理智崩潰', deathReason: '中央的門後不是走廊，而是一隻睜開的巨大腥紅瞳孔。' },
-                    { label: '右側紅門', death: true, deathTitle: '黑暗吞噬', deathReason: '你踏入了無底的深淵，冰冷的暗影瞬間纏住了你的喉嚨。' }
+                    { label: '左側通道', next: 'hall_02' },
+                    { label: '中央通道', death: true, deathTitle: '理智崩潰', deathReason: '中央的通道後不是走廊，而是一隻睜開的巨大腥紅瞳孔。' },
+                    { label: '右側通道', death: true, deathTitle: '黑暗吞噬', deathReason: '你踏入了無底的深淵，冰冷的暗影瞬間纏住了你的喉嚨。' }
                 ]
             },
 
             hall_02: {
-                id: 'hall_02', floor: 2, title: '第二展區：滴血畫廊',
-                defaultText: '兩側牆面掛滿了五官被刮花的油畫，地上殘留著尚未乾涸的黑色黏液。前方有兩扇半開的門。',
-                fallbackHint: '「……不要信任眼睛……尋找刻有『羽翼』而非『眼眸』的門……」',
+                id: 'hall_02', floor: 2, title: '第二展區',
+                defaultText: '牆上掛著一幅詭異的油畫，地上有張博物館的導覽摺頁。',
+                fallbackHint: '「……不要信任眼睛……尋找刻有『羽翼』而非『眼眸』的通道……」',
                 svg: buildComicRoomSVG({
                     doors: 2, themeColor: '#9e1930',
                     itemsSvg: `
@@ -638,18 +637,18 @@
                         </g>`
                 }),
                 items: {
-                    frame: { name: '刮花的油畫', text: '畫框背面用指甲刻著一行字：「左邊的門裡裝著千雙眼睛；右邊的門外有飛翔的影子。」' },
-                    note: { name: '撕碎的導覽卡', text: '「本館禁止與『注視』同行。欲往下一展區，請背對瞳孔，走向『右側』。」' }
+                    frame: { name: '刮花的油畫', text: '畫上有一隻赤色的眼眸，彷彿在注視著左側' },
+                    note: { name: '撕碎的導覽卡', text: '卡上整齊的繕打字跡寫著：『切勿與注視同行，血色的視線會引誘旅人迷失。』' }
                 },
                 choices: [
-                    { label: '左側：瞳孔之門', death: true, deathTitle: '黏液襲擊', deathReason: '無數滾燙的黑色黏液從畫框中噴湧而出，將你徹底淹沒。' },
-                    { label: '右側：羽翼之門', next: 'hall_03' }
+                    { label: '左側通道', death: true, deathTitle: '黏液襲擊', deathReason: '無數滾燙的黑色黏液從畫框中噴湧而出，將你徹底淹沒。' },
+                    { label: '右側通道', next: 'hall_03' }
                 ]
             },
 
             hall_03: {
-                id: 'hall_03', floor: 3, title: '第三展區：逆時鐘廳',
-                defaultText: '地面反射出冷冽微光。三扇門上分別標著不同的羅馬數字，牆角有一本攤開的警衛值班表。',
+                id: 'hall_03', floor: 3, title: '第三展區',
+                defaultText: '地面反射出冷冽微光，各通道上方分別標著不同的羅馬數字，牆角有一個資料夾，裡面是警衛值班表。',
                 fallbackHint: '「……奇數帶來毀滅，唯獨『IV』並非奇數，也不是三……」',
                 svg: buildComicRoomSVG({
                     doors: 3, themeColor: '#c4213e',
@@ -665,49 +664,49 @@
                         <text x="826" y="138" fill="#1f1a15" font-family="'Cinzel', serif" font-size="22" font-weight="800">VII</text>`
                 }),
                 items: {
-                    logbook: { name: '警衛值班表', text: '最後一筆記錄寫著：「凌晨三點與七點都有怪聲從門後傳來……只有『偶數』的那扇門是安靜的。」' }
+                    logbook: { name: '警衛值班表', text: '最後一筆記錄寫著：『最近凌晨三點與七點都有怪聲從門後傳來……那聲音好像是誰在說話？但那是什麼語言？老是讓我下班後睡不著⋯⋯明天上班去看一眼吧。』' }
                 },
                 choices: [
-                    { label: '左門：III', death: true, deathTitle: '被黑暗吞噬', deathReason: '你推開 III 號門的瞬間，牆壁像野獸的嘴一樣合攏。' },
-                    { label: '中門：IV', next: 'hall_04' },
-                    { label: '右門：VII', death: true, deathTitle: '黏液襲擊', deathReason: 'VII 號門後只有倒懸的黑色肉塊與滴落的酸液。' }
+                    { label: '左側：III', death: true, deathTitle: '被黑暗吞噬', deathReason: '你踏入 III 號通道的瞬間，牆壁像野獸的嘴一樣合攏。' },
+                    { label: '中間：IV', next: 'hall_04' },
+                    { label: '右側：VII', death: true, deathTitle: '黏液襲擊', deathReason: 'VII 號通道後只有倒懸的黑色肉塊與滴落的酸液。' }
                 ]
             },
 
             hall_04: {
-                id: 'hall_04', floor: 4, title: '第四展區：標本與骸骨',
-                defaultText: '空氣中瀰漫著濃重的福馬林氣味。桌上擺著一隻詭異的標本罐子與紙條，右門前留有奇怪的腳印。',
+                id: 'hall_04', floor: 4, title: '第四展區',
+                defaultText: '空氣中瀰漫著濃重的福馬林氣味。展台上擺著一隻詭異的福馬林罐子，右側通道前留有凌亂的腳印。',
                 fallbackHint: '「……只有『向內凹陷』的腳印才是活人離開的方向……」',
                 svg: buildComicRoomSVG({
                     doors: 3, themeColor: '#8f172c',
                     itemsSvg: `
-                        <!-- 乾涸黑色腳印 (4_footprints.png) - 下移 -->
+                        <!-- 凌亂的腳印 (4_footprints.png) - 下移 -->
                         <g class="hotspot" onclick="inspectItem('hall_04', 'footprints')">
                             <image href="https://romkanvers.github.io/horror-escape-game/assets/4_footprints.png" x="745" y="435" width="145" height="90" preserveAspectRatio="xMidYMid meet" />
-                            <text x="817" y="535" text-anchor="middle" fill="#1c1814" font-size="11.5" font-weight="bold">乾涸腳印</text>
+                            <text x="817" y="535" text-anchor="middle" fill="#1c1814" font-size="11.5" font-weight="bold">凌亂的腳印</text>
                         </g>
-                        <!-- 罐子與紙條 (4_tentacle.png) - 移到左門和中門之間並放大2倍 -->
+                        <!-- 展台上的福馬林罐子 (4_tentacle.png) - 移到左門和中門之間並放大2倍 -->
                         <g class="hotspot" onclick="inspectItem('hall_04', 'lamp')">
                             <ellipse cx="330" cy="481" rx="76" ry="18" fill="#000000" opacity="0.5" />
                             <image href="https://romkanvers.github.io/horror-escape-game/assets/4_tentacle.png" x="210" y="270" width="240" height="230" preserveAspectRatio="xMidYMid meet" />
-                            <text x="330" y="512" text-anchor="middle" fill="#1c1814" font-size="11.5" font-weight="bold">罐子與紙條</text>
+                            <text x="330" y="512" text-anchor="middle" fill="#1c1814" font-size="11.5" font-weight="bold">福馬林罐子</text>
                         </g>`
                 }),
                 items: {
-                    footprints: { name: '右門前的腳印', text: '這排腳印全都是「倒退著走進右門」，彷彿有什麼東西拖著受害者進去。' },
-                    lamp: { name: '罐子與紙條', text: '標本罐底座壓著一張紙條：「左門無地板，右門藏拖影。唯有中間，能聽見海浪的低語。」' }
+                    footprints: { name: '凌亂的腳印', text: '看起來步伐慌亂的腳印，像是被什麼拖進了這條通道。' },
+                    lamp: { name: '展台上的福馬林罐子', text: '罐子底部壓著一張皺皺的紙條：『這裡什麼時候有這麼多通道的，我記得上次來還只有中間⋯⋯』' }
                 },
                 choices: [
-                    { label: '左門', death: true, deathTitle: '墜入深淵', deathReason: '左門後方沒有任何地板，你跌入了無盡的黑暗。' },
-                    { label: '中門', next: 'hall_05' },
-                    { label: '右門', death: true, deathTitle: '拖入陰影', deathReason: '一雙乾枯的黑手突然伸出，將你倒著拖進了門縫裡。' }
+                    { label: '左側', death: true, deathTitle: '墜入深淵', deathReason: '左側通道後方沒有任何地板，你跌入了無盡的黑暗。' },
+                    { label: '中間', next: 'hall_05' },
+                    { label: '右側', death: true, deathTitle: '拖入陰影', deathReason: '一雙乾枯的黑手突然伸出，將你倒著拖進了通道深處。' }
                 ]
             },
 
             hall_05: {
-                id: 'hall_05', floor: 5, title: '第五展區：星象迷陣',
-                defaultText: '難度開始上升。牆上出現了四扇深邃的走廊入口，地板中央的星盤刻著詭異的算式。',
-                fallbackHint: '「……二加二不是四，在這個瘋狂的博物館裡，答案指向『第三扇門』……」',
+                id: 'hall_05', floor: 5, title: '第五展區',
+                defaultText: '通道增加到了四個，展間中央有一個放著星象盤的展台。',
+                fallbackHint: '「……二加二不是四，在這個瘋狂的博物館裡，答案指向『第三條通道』……」',
                 svg: buildComicRoomSVG({
                     doors: 4, themeColor: '#ad1b35',
                     itemsSvg: `
@@ -723,20 +722,20 @@
                         <text x="866" y="142" fill="#1f1a15" font-family="'Cinzel', serif" font-size="19" font-weight="800">4</text>`
                 }),
                 items: {
-                    astrolabe: { name: '破碎星象盤', text: '背面的血字寫著：「一為死、二為盲、四為空。唯有『三』位一體的星辰指引出路。」' }
+                    astrolabe: { name: '破碎星象盤', text: '背面的血字寫著一段陌生文字組成的語句:『星辰指引重生之路，東方、西方與北方的使者將齊聚沉睡之城，共同迎接世界的新主』......對了，你為什麼看得懂呢?' }
                 },
                 choices: [
-                    { label: '1 號門', death: true, deathTitle: '被黑暗吞噬', deathReason: '一號門象徵終結，你的意識瞬間熄滅。' },
-                    { label: '2 號門', death: true, deathTitle: '永恆失明', deathReason: '門後的紅光灼燒了你的雙眼，再也看不見任何出口。' },
-                    { label: '3 號門', next: 'hall_06' },
-                    { label: '4 號門', death: true, deathTitle: '虛無吞噬', deathReason: '門後什麼都沒有，連重力都不存在。' }
+                    { label: '1 號通道', death: true, deathTitle: '被黑暗吞噬', deathReason: '一號通道象徵終結，你的意識瞬間熄滅。' },
+                    { label: '2 號通道', death: true, deathTitle: '永恆失明', deathReason: '通道後的紅光灼燒了你的雙眼，再也看不見任何出口。' },
+                    { label: '3 號通道', next: 'hall_06' },
+                    { label: '4 號通道', death: true, deathTitle: '虛無吞噬', deathReason: '通道後什麼都沒有，連重力都不存在。' }
                 ]
             },
 
             hall_06: {
-                id: 'hall_06', floor: 6, title: '第六展區：無聲鏡廊',
-                defaultText: '這裡有四扇門，每一扇門旁都立著碎裂的鏡面。鏡子裡的你，似乎沒有跟著你一起眨眼。',
-                fallbackHint: '「……最靠近『紅月』的那一面，也就是最『右側』的門……」',
+                id: 'hall_06', floor: 6, title: '第六展區',
+                defaultText: '牆上有一面碎裂的鏡子，鏡子裡的你似乎沒有跟著你一起眨眼。',
+                fallbackHint: '「……最靠近『紅月』的那一面，也就是最『右側』的通道……」',
                 svg: buildComicRoomSVG({
                     doors: 4, themeColor: '#7a1225',
                     itemsSvg: `
@@ -747,24 +746,23 @@
                         </g>`
                 }),
                 items: {
-                    mirror: { name: '碎裂的鏡面', text: '鏡中的倒影抬起手，指向了畫面最右邊的「4 號門」，嘴型無聲地說著：「快走。」' }
+                    mirror: { name: '碎裂的鏡面', text: '鏡中的倒影輪廓有些模糊，似乎是你的倒影，但沒有跟著你的動作與表情，它抬起手，豎起了三根手指，無名指的位置被裂縫擋住了，' }
                 },
                 choices: [
-                    { label: '1 號門', death: true, deathTitle: '鏡中囚徒', deathReason: '你的靈魂被拉進了鏡子，換成了另一個怪物走出來。' },
-                    { label: '2 號門', death: true, deathTitle: '黏液襲擊', deathReason: '黑色的黏液順著玻璃碎裂聲淹沒了你的全身。' },
-                    { label: '3 號門', death: true, deathTitle: '黑暗吞噬', deathReason: '無盡的黑暗將你的聲音徹底吞沒。' },
-                    { label: '4 號門', next: 'hall_07' }
+                    { label: '1 號通道', death: true, deathTitle: '鏡中囚徒', deathReason: '你的靈魂被拉進了鏡子，換成了另一個怪物走出來。' },
+                    { label: '2 號通道', death: true, deathTitle: '黏液襲擊', deathReason: '黑色的黏液順著玻璃碎裂聲淹沒了你的全身。' },
+                    { label: '3 號通道', death: true, deathTitle: '黑暗吞噬', deathReason: '無盡的黑暗將你的聲音徹底吞沒。' },
+                    { label: '4 號通道', next: 'hall_07' }
                 ]
             },
 
             hall_07: {
-                id: 'hall_07', floor: 7, title: '第七展區：禁忌書庫',
-                defaultText: '泛黃的古老禁書殘頁散落滿地。這裡的謎題不再直接給出左右，而是需要你理解禁書上的暗號。',
-                fallbackHint: '「……『首』即開端，也就是『1 號門』……」',
+                id: 'hall_07', floor: 7, title: '第七展區',
+                defaultText: '空氣逐漸變得粘稠，泛黃的古老禁書殘頁散落一地。',
+                fallbackHint: '「……『首』即開端，也就是『1 號通道』……」',
                 svg: buildComicRoomSVG({
                     doors: 4, themeColor: '#b81d38',
                     itemsSvg: `
-                        <!-- 古老禁書殘頁 (7_old pages.png) - 下移 -->
                         <!-- 古老禁書殘頁 (7_old pages.png) - 下移並對應輪廓陰影 -->
                         <g class="hotspot" onclick="inspectItem('hall_07', 'tome')">
                             <image href="https://romkanvers.github.io/horror-escape-game/assets/7_old%20pages.png" x="235" y="435" width="150" height="95" preserveAspectRatio="xMidYMid meet" style="filter: drop-shadow(0px 5px 4px rgba(0, 0, 0, 0.6));" />
@@ -772,19 +770,19 @@
                         </g>`
                 }),
                 items: {
-                    tome: { name: '古老禁書殘頁', text: '泛黃的殘頁上用暗紅墨水寫著：「在第七重迴廊裡，『萬物之首』才是逃離循環的起點。」' }
+                    tome: { name: '古老禁書殘頁', text: '泛黃的書頁上用暗紅墨水寫著什麼，和剛剛星盤上的似乎是同一種文字，大多字跡都已無法辨認，只剩兩段話尚能判讀。『橫越十重迴廊，方能獲得盛宴的與會資格⋯⋯』『第七重，虔誠叩拜萬物之首，跟隨祂的腳步，捨棄凡軀，奉獻血肉，甦醒的■■■會賜予爾永生。』' }
                 },
                 choices: [
-                    { label: '1 號門 (首)', next: 'hall_08' },
-                    { label: '2 號門', death: true, deathTitle: '被黑暗吞噬', deathReason: '你選錯了章節，被永遠困在書頁的夾縫中。' },
-                    { label: '3 號門', death: true, deathTitle: '黏液襲擊', deathReason: '書庫的陰影化作黏液將你拖入地底。' },
-                    { label: '4 號門', death: true, deathTitle: '理智崩潰', deathReason: '你的腦海被無數不可名狀的文字塞滿。' }
+                    { label: '1 號通道', next: 'hall_08' },
+                    { label: '2 號通道', death: true, deathTitle: '被黑暗吞噬', deathReason: '你選錯了章節，被永遠困在書頁的夾縫中。' },
+                    { label: '3 號通道', death: true, deathTitle: '黏液襲擊', deathReason: '書庫的陰影化作黏液將你拖入地底。' },
+                    { label: '4 號通道', death: true, deathTitle: '理智崩潰', deathReason: '你的腦海被無數不可名狀的文字塞滿。' }
                 ]
             },
 
             hall_08: {
-                id: 'hall_08', floor: 8, title: '第八展區：深海祭壇',
-                defaultText: '空氣變得極度濕潤且帶有海腥味。展台上擺著一尊詭異的小雕像，你距離出口越來越近了。',
+                id: 'hall_08', floor: 8, title: '第八展區',
+                defaultText: '展台上擺著一尊詭異的小雕像，四周似乎傳來不明語言的祈禱聲。',
                 fallbackHint: '「……兩側皆是死路，在『2 號』與『3 號』之中，尋找『偶數』……」',
                 svg: buildComicRoomSVG({
                     doors: 4, themeColor: '#6b0f1f',
@@ -797,24 +795,23 @@
                         </g>`
                 }),
                 items: {
-                    altar: { name: '展台上的小雕像', text: '雕像底座刻著：「外圍兩門（1與4）通往深淵；內側兩門中，唯獨『雙生之偶』能承受海風。」' }
+                    altar: { name: '展台上的小雕像', text: '一個身著祭袍的雕像，臉只有左半邊，展台的解說牌寫著：『雙生雕像——過去』『外在被遮掩而不可視，未經改造之眼看不見未來。』' }
                 },
                 choices: [
-                    { label: '1 號門', death: true, deathTitle: '黑暗吞噬', deathReason: '外圍的門沒有任何空氣，瞬間奪走了你的呼吸。' },
-                    { label: '2 號門', next: 'hall_09' },
-                    { label: '3 號門', death: true, deathTitle: '黏液襲擊', deathReason: '腥臭的黑色黏液從門縫湧出，將你吞沒。' },
-                    { label: '4 號門', death: true, deathTitle: '深海溺斃', deathReason: '冰冷的黑色海水淹沒了整座展廳。' }
+                    { label: '1 號通道', death: true, deathTitle: '黑暗吞噬', deathReason: '外圍的通道沒有任何空氣，瞬間奪走了你的呼吸。' },
+                    { label: '2 號通道', next: 'hall_09' },
+                    { label: '3 號通道', death: true, deathTitle: '黏液襲擊', deathReason: '腥臭的黑色黏液從通道深處湧出，將你吞沒。' },
+                    { label: '4 號通道', death: true, deathTitle: '深海溺斃', deathReason: '冰冷的黑色海水淹沒了整座展廳。' }
                 ]
             },
 
             hall_09: {
-                id: 'hall_09', floor: 9, title: '第九展區：無面迴廊',
-                defaultText: '倒數第二個展區。四尊黑影彷彿在門後低語。檢查地上沾染黑色黏液的衣服，做出慎重的選擇。',
-                fallbackHint: '「……避開偶數與最左邊，只剩下『3 號門』……」',
+                id: 'hall_09', floor: 9, title: '第九展區',
+                defaultText: '四周的低語聲似乎逐漸增強，牆沿滲出些許黑色粘液，地上有一套浸在黑色粘液中的衣服。',
+                fallbackHint: '「……避開偶數與最左邊，只剩下『3 號通道』……」',
                 svg: buildComicRoomSVG({
                     doors: 4, themeColor: '#9e1930',
                     itemsSvg: `
-                        <!-- 沾染黑色黏液的衣服 (9_uniform.png) - 放大1.5倍並下移 -->
                         <!-- 沾染黑色黏液的衣服 (9_uniform.png) - 放大1.5倍、下移並對應輪廓陰影 -->
                         <g class="hotspot" onclick="inspectItem('hall_09', 'scrap')">
                             <image href="https://romkanvers.github.io/horror-escape-game/assets/9_uniform.png" x="570" y="385" width="218" height="150" preserveAspectRatio="xMidYMid meet" style="filter: drop-shadow(0px 6px 5px rgba(0, 0, 0, 0.6));" />
@@ -822,20 +819,20 @@
                         </g>`
                 }),
                 items: {
-                    scrap: { name: '沾染黑色黏液的衣服', text: '口袋裡的紙條寫著最後的遺言：「偶數皆亡，極左亦死。我差一點就走到第 3 扇門了……」' }
+                    scrap: { name: '沾染黑色黏液的衣服', text: '通道前面有一套博物館員的制服，彷彿有誰在踏進通道的前一刻整個人從衣服裡消失了。口袋裡有一張紙條:『我不能告訴你正確通道是哪個，艾瑞卡，就算你不說出口，祂們也能馬上發現你已經知道了，他們會試圖同化並帶走所有看得太深的人......我不希望你變得像我一樣。』' }
                 },
                 choices: [
-                    { label: '1 號門', death: true, deathTitle: '黑暗吞噬', deathReason: '極左的門後只有無邊的寂靜與寒冷。' },
-                    { label: '2 號門', death: true, deathTitle: '黏液襲擊', deathReason: '黑色的觸手與黏液從上方撲了下來。' },
-                    { label: '3 號門', next: 'hall_10' },
-                    { label: '4 號門', death: true, deathTitle: '理智崩潰', deathReason: '門後傳來無數尖嘯，撕裂了你的思緒。' }
+                    { label: '1 號通道', death: true, deathTitle: '黑暗吞噬', deathReason: '極左的通道後只有無邊的寂靜與寒冷。' },
+                    { label: '2 號通道', death: true, deathTitle: '黏液襲擊', deathReason: '黑色的觸手與黏液從上方撲了下來。' },
+                    { label: '3 號通道', next: 'hall_10' },
+                    { label: '4 號通道', death: true, deathTitle: '理智崩潰', deathReason: '通道後傳來無數尖嘯，撕裂了你的思緒。' }
                 ]
             },
 
             hall_10: {
-                id: 'hall_10', floor: 10, title: '第十展區：最後之門',
-                defaultText: '你終於抵達了博物館的盡頭。兩條深邃的走廊矗立在眼前，右側似乎隱約傳來海浪拍打礁石的聲音……',
-                fallbackHint: '「……右側的門縫正吹出冰冷的『海風』，推開它，迎接你的結局吧……」',
+                id: 'hall_10', floor: 10, title: '第十展區',
+                defaultText: '你感覺身體似乎輕了許多，面前兩條走道之間矗立著一座石碑，耳畔的低語聲如今直接在腦袋裡響起，不停催促你去解讀石碑上的文字。',
+                fallbackHint: '「……右側的通道正吹出冰冷的『海風』，踏入它，迎接你的結局吧……」',
                 svg: buildComicRoomSVG({
                     doors: 2, themeColor: '#d92946',
                     itemsSvg: `
@@ -847,11 +844,11 @@
                         </g>`
                 }),
                 items: {
-                    tablet: { name: '最終石碑', text: '「向左，你將永遠留為館藏；向右，你將聽見大海的嘆息，重獲『自由』。」' }
+                    tablet: { name: '最終石碑', text: '石碑上刻著文字：『迷途的旅人，完美蛻變重生的旅人，即將見證崩解與重塑的旅人，新造主正與汝對視，祂的右手絞碎了過去，祂的左手潑灑著未來，向前進吧，汝已身具邁向新世界的資格。』' }
                 },
                 choices: [
-                    { label: '左側：沉寂之門', death: true, deathTitle: '永恆館藏', deathReason: '你被永遠封存在第十展區，成為了博物館裡新的一尊無名雕像。' },
-                    { label: '右側：海風之門', ending: true }
+                    { label: '左側', death: true, deathTitle: '永恆館藏', deathReason: '你被永遠封存在第十展區，成為了博物館裡新的一尊無名雕像。' },
+                    { label: '右側', ending: true }
                 ]
             }
         };
