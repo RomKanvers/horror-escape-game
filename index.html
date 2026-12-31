@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深淵檔案館｜ARKHAM ARCHIVE - 不可名狀的微恐怖遊戲合集</title>
+    
+    <!-- 引入 Google Fonts: Noto Serif TC, Cinzel (襯線標題) 與 Noto Sans TC (內文) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        abyss: '#06090c',        // 深淵黑
+                        deepsea: '#0d1f1e',      // 深海墨綠
+                        parchment: '#d4c5a3',    // 古老羊皮紙米黃/暗金
+                        'parchment-dim': '#8f846b',
+                        eldritch: '#2a9d8f',     // 幽綠青色
+                        'eldritch-glow': '#3dd6c6',
+                        blood: '#7a2021',        // 細微暗紅色警示
+                    },
+                    fontFamily: {
+                        serif: ['"Cinzel"', '"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂全域樣式與質感 */
+        :root {
+            --mouse-x: 50%;
+            --mouse-y: 50%;
+        }
+
+        body {
+            background-color: #06090c;
+            color: #d4c5a3;
+            overflow-x: hidden;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        /* 微妙的紙張/電影雜訊質感層 */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.045;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* 滑鼠提燈光暈 (Spotlight) 效果 */
+        .spotlight-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(
+                650px circle at var(--mouse-x) var(--mouse-y),
+                rgba(61, 214, 198, 0.065),
+                rgba(13, 31, 30, 0.04) 40%,
+                transparent 70%
+            );
+            transition: opacity 0.4s ease;
+        }
+
+        /* 緩慢流動的深海迷霧動畫 */
+        @keyframes mistDrift1 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.25; }
+            50% { transform: translate(-4%, 3%) scale(1.08); opacity: 0.4; }
+        }
+        @keyframes mistDrift2 {
+            0%, 100% { transform: translate(0, 0) scale(1.05); opacity: 0.2; }
+            50% { transform: translate(5%, -3%) scale(1); opacity: 0.35; }
+        }
+
+        .mist-layer-1 {
+            animation: mistDrift1 22s ease-in-out infinite;
+        }
+        .mist-layer-2 {
+            animation: mistDrift2 28s ease-in-out infinite;
+        }
+
+        /* 古神星象 SVG 緩慢旋轉 */
+        @keyframes slowRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .astrology-spin {
+            animation: slowRotate 140s linear infinite;
+            transform-origin: center;
+        }
+        .astrology-spin-reverse {
+            animation: slowRotate 180s linear infinite reverse;
+            transform-origin: center;
+        }
+
+        /* 卡片懸停幽綠光暈與符文顯現 */
+        .archive-card {
+            background: linear-gradient(180deg, rgba(13, 31, 30, 0.45) 0%, rgba(6, 9, 12, 0.85) 100%);
+            border: 1px solid rgba(212, 197, 163, 0.14);
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .archive-card:hover {
+            border-color: rgba(61, 214, 198, 0.45);
+            box-shadow: 0 12px 40px -12px rgba(42, 157, 143, 0.22), inset 0 0 24px rgba(42, 157, 143, 0.06);
+            transform: translateY(-4px);
+        }
+        .archive-card.sealed-card:hover {
+            border-color: rgba(122, 32, 33, 0.55);
+            box-shadow: 0 12px 35px -12px rgba(122, 32, 33, 0.25), inset 0 0 20px rgba(122, 32, 33, 0.08);
+        }
+        .archive-card .card-rune {
+            opacity: 0.05;
+            transition: opacity 0.6s ease, transform 0.8s ease;
+        }
+        .archive-card:hover .card-rune {
+            opacity: 0.18;
+            transform: scale(1.06) rotate(8deg);
+        }
+
+        /* 抖動彩蛋動畫 */
+        @keyframes eldritchShake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-6px) rotate(-0.5deg); }
+            30% { transform: translateX(5px) rotate(0.5deg); }
+            45% { transform: translateX(-4px) rotate(-0.3deg); }
+            60% { transform: translateX(3px) rotate(0.3deg); }
+            75% { transform: translateX(-2px); }
+        }
+        .shake-active {
+            animation: eldritchShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        /* 呼吸微光狀態點 */
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 6px #3dd6c6, 0 0 12px rgba(61, 214, 198, 0.4); opacity: 1; }
+            50% { box-shadow: 0 0 2px #3dd6c6, 0 0 4px rgba(61, 214, 198, 0.2); opacity: 0.6; }
+        }
+        .dot-active {
+            animation: pulseGlow 2.8s ease-in-out infinite;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #06090c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1c3331;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2a9d8f;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col justify-between selection:bg-eldritch/30 selection:text-eldritch-glow">
+
+    <!-- 雜訊質感覆蓋層 -->
+    <div class="noise-overlay" aria-hidden="true"></div>
+    
+    <!-- 滑鼠提燈光暈 -->
+    <div class="spotlight-overlay" id="spotlight" aria-hidden="true"></div>
+
+    <!-- 背景深海迷霧與星象陣列 -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        <!-- 深海墨綠迷霧光團 -->
+        <div class="mist-layer-1 absolute -top-1/4 -left-1/4 w-[80vw] h-[80vw] rounded-full bg-deepsea/60 blur-[120px]"></div>
+        <div class="mist-layer-2 absolute -bottom-1/4 -right-1/4 w-[70vw] h-[70vw] rounded-full bg-[#0a181a]/70 blur-[130px]"></div>
+        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-[50vw] h-[40vh] rounded-full bg-eldritch/[0.04] blur-[100px]"></div>
+
+        <!-- 古神星象 SVG 幾何線條裝飾 -->
+        <svg class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120vh] h-[120vh] opacity-[0.07] text-parchment" viewBox="0 0 800 800" fill="none" stroke="currentColor" stroke-width="0.75">
+            <g class="astrology-spin">
+                <circle cx="400" cy="400" r="340" stroke-dasharray="4 10"/>
+                <circle cx="400" cy="400" r="280"/>
+                <polygon points="400,60 694,570 106,570" stroke-width="0.6"/>
+                <polygon points="400,740 106,230 694,230" stroke-width="0.6"/>
+            </g>
+            <g class="astrology-spin-reverse">
+                <circle cx="400" cy="400" r="210" stroke-dasharray="2 6"/>
+                <circle cx="400" cy="400" r="140"/>
+                <line x1="400" y1="60" x2="400" y2="740" stroke-dasharray="3 12"/>
+                <line x1="60" y1="400" x2="740" y2="400" stroke-dasharray="3 12"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- 1. 頂部導覽列 / 品牌區 -->
+    <header class="relative z-20 w-full border-b border-parchment/10 bg-abyss/70 backdrop-blur-md sticky top-0">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- 品牌標題 -->
+            <a href="#" class="flex items-center gap-3 group">
+                <!-- 神秘之眼 / 古神印記 SVG -->
+                <div class="w-10 h-10 rounded-full border border-eldritch/40 bg-deepsea/60 flex items-center justify-center group-hover:border-eldritch-glow/70 transition-colors duration-300 shadow-[0_0_15px_rgba(42,157,143,0.15)]">
+                    <svg class="w-5 h-5 text-eldritch-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
+                        <circle cx="12" cy="12" r="2.5"/>
+                        <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" opacity="0.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg sm:text-xl font-bold tracking-[0.15em] text-parchment group-hover:text-eldritch-glow transition-colors">
+                        深淵檔案館 <span class="hidden sm:inline text-xs font-normal tracking-[0.25em] text-parchment-dim ml-1">｜ARKHAM ARCHIVE</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-parchment-dim tracking-[0.2em]">不可名狀的微恐怖遊戲合集</p>
+                </div>
+            </a>
+
+            <!-- 右上角控制區：氛圍音效開關 & 檔案說明 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 音效開關 (Web Audio API) -->
+                <button id="audioToggleBtn" type="button" class="flex items-center gap-2 px-3 py-2 rounded-lg border border-parchment/20 bg-deepsea/40 hover:border-eldritch/60 hover:bg-deepsea/80 text-xs sm:text-sm text-parchment transition-all duration-300 cursor-pointer" title="開啟/關閉深海環境低鳴">
+                    <span id="audioIcon">
+                        <!-- 靜音圖示 -->
+                        <svg class="w-4 h-4 text-parchment-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <line x1="23" y1="9" x2="17" y2="15"/>
+                            <line x1="17" y1="9" x2="23" y2="15"/>
+                        </svg>
+                    </span>
+                    <span id="audioLabel" class="hidden md:inline tracking-wider">深海低鳴：靜音</span>
+                </button>
+
+                <!-- 檔案說明彈窗按鈕 -->
+                <button id="aboutBtn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-parchment/20 bg-deepsea/40 hover:border-eldritch/60 hover:bg-deepsea/80 text-xs sm:text-sm text-parchment transition-all duration-300 cursor-pointer">
+                    <svg class="w-4 h-4 text-eldritch-glow/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span class="tracking-wider">檔案說明</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="relative z-10 flex-grow">
+        
+        <!-- 2. 英雄區 (Hero Section) -->
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-14 sm:pt-24 sm:pb-20 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-eldritch/30 bg-deepsea/50 text-eldritch-glow text-xs tracking-[0.25em] uppercase mb-8">
+                <span class="w-1.5 h-1.5 rounded-full bg-eldritch-glow dot-active"></span>
+                <span>星辰歸位 // ARCHIVE ONLINE</span>
+            </div>
+            
+            <h2 class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold tracking-[0.12em] text-parchment leading-tight sm:leading-snug mb-6 drop-shadow-[0_2px_16px_rgba(0,0,0,0.8)]">
+                在星辰歸位之夜，<br class="hidden sm:block">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-parchment via-eldritch-glow/90 to-parchment">三道被遺忘的門扉</span>悄然開啟……
+            </h2>
+            
+            <p class="max-w-2xl mx-auto text-sm sm:text-base text-parchment-dim leading-relaxed tracking-wide mb-10">
+                這裡封存著三段關於深淵、遺忘與不可名狀低語的互動紀錄。請保持冷靜、仔細觀察，並時刻留意你的理智值（SAN）——並非每一扇門，都允許你原路折返。
+            </p>
+            
+            <a href="#archives" class="inline-flex items-center gap-3 px-8 py-3.5 rounded-xl bg-deepsea border border-eldritch/50 text-parchment font-serif tracking-[0.2em] text-sm sm:text-base hover:bg-eldritch/20 hover:border-eldritch-glow hover:text-eldritch-glow hover:shadow-[0_0_25px_rgba(61,214,198,0.25)] transition-all duration-300">
+                <span>探索檔案</span>
+                <svg class="w-4 h-4 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12l7 7 7-7"/>
+                </svg>
+            </a>
+        </section>
+
+        <!-- 分隔裝飾線 -->
+        <div class="max-w-5xl mx-auto px-6 flex items-center gap-4 opacity-40" aria-hidden="true">
+            <div class="h-px flex-grow bg-gradient-to-r from-transparent via-parchment/40 to-parchment/60"></div>
+            <svg class="w-4 h-4 text-eldritch-glow" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5z"/>
+            </svg>
+            <div class="h-px flex-grow bg-gradient-to-l from-transparent via-parchment/40 to-parchment/60"></div>
+        </div>
+
+        <!-- 3. 遊戲展示區 (共 3 個遊戲卡片) -->
+        <section id="archives" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="text-center mb-12">
+                <h3 class="font-serif text-xl sm:text-2xl tracking-[0.25em] text-parchment mb-2">已收錄檔案</h3>
+                <p class="text-xs sm:text-sm text-parchment-dim tracking-widest">SELECT AN ARCHIVE TO BEGIN</p>
+            </div>
+
+            <!-- 響應式網格：由 JavaScript 讀取檔案陣列渲染，方便日後輕鬆修改第 2、3 款遊戲 -->
+            <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                <!-- 卡片將由 JS 動態注入 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 4. 頁尾 & 理智值 (SAN) 狀態列 -->
+    <footer class="relative z-10 border-t border-parchment/10 bg-abyss/80 backdrop-blur-sm mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-parchment-dim">
+            <div class="flex items-center gap-3">
+                <span class="tracking-[0.15em]">© 2027 深淵檔案館 ARKHAM ARCHIVE</span>
+                <span class="hidden sm:inline text-parchment/20">|</span>
+                <span class="hidden sm:inline tracking-wider">不可名狀的微恐怖遊戲合集</span>
+            </div>
+
+            <!-- 理智值 (SAN) 提示狀態列 -->
+            <div id="sanContainer" class="flex items-center gap-3 px-4 py-2 rounded-lg border border-parchment/15 bg-deepsea/40 transition-colors duration-500">
+                <span class="tracking-widest font-serif text-parchment">SAN 理智值</span>
+                <div class="w-24 h-2 rounded-full bg-abyss overflow-hidden border border-parchment/20">
+                    <div id="sanBar" class="h-full bg-gradient-to-r from-eldritch to-eldritch-glow transition-all duration-700" style="width: 100%;"></div>
+                </div>
+                <span id="sanValue" class="font-mono text-eldritch-glow font-semibold w-9 text-right">100%</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 古神低語浮動提示 (取代 alert) -->
+    <div id="whisperToast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-500 max-w-md w-[90%]">
+        <div class="px-5 py-3.5 rounded-xl bg-abyss/95 border border-blood/60 shadow-[0_0_30px_rgba(122,32,33,0.4)] text-center backdrop-blur-md">
+            <p class="font-serif text-xs text-blood tracking-[0.25em] mb-1">⚠ 低語警告 // SAN 下降</p>
+            <p id="whisperText" class="text-sm text-parchment tracking-wide italic"></p>
+        </div>
+    </div>
+
+    <!-- 「檔案說明」彈窗 Modal -->
+    <div id="aboutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-abyss/80 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="relative w-full max-w-lg rounded-2xl border border-parchment/25 bg-[#0a1414] p-6 sm:p-8 shadow-[0_20px_60px_rgba(0,0,0,0.85)] transform scale-95 transition-transform duration-300" id="aboutModalContent">
+            <button id="closeAboutBtn" type="button" class="absolute top-4 right-4 p-2 rounded-lg text-parchment-dim hover:text-parchment hover:bg-deepsea/60 transition-colors cursor-pointer" aria-label="關閉">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+
+            <div class="flex items-center gap-2 text-eldritch-glow text-xs tracking-[0.25em] mb-2 font-serif">
+                <span>ARCHIVE PROTOCOL</span>
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl text-parchment tracking-[0.15em] mb-4">關於深淵檔案館</h3>
+            
+            <div class="space-y-4 text-sm text-parchment-dim leading-relaxed">
+                <p>
+                    「深淵檔案館」是一系列以克蘇魯神話與微恐怖氛圍為主題的網頁互動遊戲入口。所有內容皆以懸疑、探索與心理壓迫感為主，不包含過度血腥畫面。
+                </p>
+                <p>
+                    建議佩戴耳機並點擊右上角的「深海低鳴」按鈕以獲得更佳的沉浸體驗。
+                </p>
+                <div class="p-4 rounded-xl bg-abyss/70 border border-parchment/15 text-xs space-y-2">
+                    <p class="text-parchment font-semibold tracking-wider">🛠 管理與更新提示（給站長）：</p>
+                    <p>
+                        第 2 款與第 3 款遊戲目前設定為封印中狀態。未來要開放新遊戲時，只需打開本 HTML 檔案，在程式碼底部的 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">ARCHIVES_DATA</code> 陣列中，將 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">unlocked</code> 改為 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">true</code>，並填入新的標題、簡介與 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">url</code> 即可立即啟用。
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button id="confirmAboutBtn" type="button" class="px-5 py-2 rounded-lg bg-deepsea border border-eldritch/40 text-sm text-parchment hover:border-eldritch-glow hover:text-eldritch-glow transition-all cursor-pointer">
+                    我明白了
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+         * 檔案資料設定區 (管理提示)
+         * 未來要新增或修改第 2、3 個遊戲，只需直接編輯下方 ARCHIVES_DATA 陣列即可。
+         * ===================================================================== */
+        const ARCHIVES_DATA = [
+            {
+                id: 'archive-01',
+                code: '檔案 01 // ARCHIVE 01',
+                title: '逃離深淵',
+                subtitle: 'Horror Escape',
+                statusLabel: '已開放',
+                unlocked: true,
+                // 已將空格編碼為 %20 確保各瀏覽器正確開啟
+                url: 'https://romkanvers.github.io/horror-escape-game/horror%20escape.html',
+                description: '你在一座陌生的陰暗空間中甦醒，門鎖緊閉，唯有細微的低語迴盪。仔細觀察周遭、蒐集線索，在理智徹底崩潰前逃離這裡。',
+                buttonText: '進入遊戲',
+                runeSvg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="50" cy="50" r="38"/><polygon points="50,12 83,70 17,70"/><circle cx="50" cy="52" r="10"/></svg>`
+            },
+            {
+                id: 'archive-02',
+                code: '檔案 02 // ARCHIVE 02',
+                title: '未名之書',
+                subtitle: 'Archive 02 — 待解封',
+                statusLabel: '封印中 / 敬請期待',
+                unlocked: false,
+                url: '',
+                description: '此份紀錄尚在解譯之中。當潮汐退去，被淹沒的記憶將再次浮現……',
+                buttonText: '封印中',
+                whisper: '「它仍在夢境中呢喃……現在翻開，還太早了。」',
+                runeSvg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="22"/><line x1="50" y1="8" x2="50" y2="92"/></svg>`
+            },
+            {
+                id: 'archive-03',
+                code: '檔案 03 // ARCHIVE 03',
+                title: '星界回響',
+                subtitle: 'Archive 03 — 待解封',
+                statusLabel: '封印中 / 敬請期待',
+                unlocked: false,
+                url: '',
+                description: '來自深空的訊號尚未穩定，請保持沉默並靜待星辰歸位。',
+                buttonText: '封印中',
+                whisper: '「不要直視那道光……牠們已經注意到你的視線了。」',
+                runeSvg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="50" cy="50" r="40" stroke-dasharray="4 4"/><path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42 Z"/></svg>`
+            }
+        ];
+
+        /* =====================================================================
+         * 1. 動態渲染遊戲卡片
+         * ===================================================================== */
+        const gamesGrid = document.getElementById('gamesGrid');
+
+        function renderArchives() {
+            gamesGrid.innerHTML = ARCHIVES_DATA.map(game => {
+                if (game.unlocked) {
+                    return `
+                        <article class="archive-card relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden group">
+                            <!-- 背景符文裝飾 -->
+                            <div class="card-rune absolute -right-8 -bottom-8 w-44 h-44 text-eldritch-glow pointer-events-none">
+                                ${game.runeSvg}
+                            </div>
+
+                            <div class="relative z-10">
+                                <!-- 編號與狀態標籤 -->
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                                    <span class="font-mono text-[11px] tracking-[0.18em] text-parchment-dim">${game.code}</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-eldritch/15 border border-eldritch/50 text-eldritch-glow shadow-[0_0_12px_rgba(61,214,198,0.2)]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-eldritch-glow dot-active"></span>
+                                        ${game.statusLabel}
+                                    </span>
+                                </div>
+
+                                <!-- 標題與副標題 -->
+                                <h4 class="font-serif text-2xl font-bold text-parchment tracking-[0.1em] group-hover:text-eldritch-glow transition-colors mb-1">
+                                    ${game.title}
+                                </h4>
+                                <p class="text-xs font-serif tracking-[0.2em] text-eldritch/80 uppercase mb-4">
+                                    ${game.subtitle}
+                                </p>
+
+                                <!-- 描述 -->
+                                <p class="text-sm text-parchment-dim leading-relaxed mb-8">
+                                    ${game.description}
+                                </p>
+                            </div>
+
+                            <!-- 進入遊戲按鈕 -->
+                            <div class="relative z-10 mt-auto">
+                                <a href="${game.url}" target="_blank" rel="noopener noreferrer"
+                                   class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-eldritch/20 border border-eldritch/60 text-eldritch-glow font-serif tracking-[0.15em] text-sm hover:bg-eldritch/35 hover:border-eldritch-glow hover:shadow-[0_0_20px_rgba(61,214,198,0.3)] transition-all duration-300">
+                                    <span>${game.buttonText}</span>
+                                    <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </article>
+                    `;
+                } else {
+                    return `
+                        <article class="archive-card sealed-card relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden group opacity-85 hover:opacity-100" id="card-${game.id}">
+                            <!-- 背景符文裝飾 -->
+                            <div class="card-rune absolute -right-8 -bottom-8 w-44 h-44 text-blood pointer-events-none">
+                                ${game.runeSvg}
+                            </div>
+
+                            <div class="relative z-10">
+                                <!-- 編號與狀態標籤 -->
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                                    <span class="font-mono text-[11px] tracking-[0.18em] text-parchment-dim">${game.code}</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-blood/15 border border-blood/45 text-[#d16667]">
+                                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                        </svg>
+                                        ${game.statusLabel}
+                                    </span>
+                                </div>
+
+                                <!-- 標題與副標題 -->
+                                <h4 class="font-serif text-2xl font-bold text-parchment/80 tracking-[0.1em] mb-1">
+                                    ${game.title}
+                                </h4>
+                                <p class="text-xs font-serif tracking-[0.18em] text-parchment-dim/70 mb-4">
+                                    ${game.subtitle}
+                                </p>
+
+                                <!-- 描述 -->
+                                <p class="text-sm text-parchment-dim/80 leading-relaxed mb-8">
+                                    ${game.description}
+                                </p>
+                            </div>
+
+                            <!-- 封印中按鈕（點擊觸發彩蛋） -->
+                            <div class="relative z-10 mt-auto">
+                                <button type="button" onclick="triggerSealedEasterEgg('card-${game.id}', '${game.whisper}')"
+                                        class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-abyss/60 border border-parchment/15 text-parchment-dim font-serif tracking-[0.15em] text-sm hover:border-blood/60 hover:text-[#d16667] hover:bg-blood/10 transition-all duration-300 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                    </svg>
+                                    <span>${game.buttonText}</span>
+                                </button>
+                            </div>
+                        </article>
+                    `;
+                }
+            }).join('');
+        }
+
+        /* =====================================================================
+         * 2. 理智值 (SAN) 與古神低語彩蛋
+         * ===================================================================== */
+        let sanLevel = 100;
+        let toastTimer = null;
+
+        const sanBar = document.getElementById('sanBar');
+        const sanValue = document.getElementById('sanValue');
+        const sanContainer = document.getElementById('sanContainer');
+        const whisperToast = document.getElementById('whisperToast');
+        const whisperText = document.getElementById('whisperText');
+
+        function triggerSealedEasterEgg(cardId, whisperMessage) {
+            const cardEl = document.getElementById(cardId);
+            if (cardEl) {
+                cardEl.classList.remove('shake-active');
+                void cardEl.offsetWidth; // 強制重繪以重新觸發動畫
+                cardEl.classList.add('shake-active');
+            }
+
+            // 下降 SAN 值 (最低降至 42%)
+            sanLevel = Math.max(42, sanLevel - Math.floor(Math.random() * 6 + 4));
+            sanBar.style.width = sanLevel + '%';
+            sanValue.textContent = sanLevel + '%';
+
+            if (sanLevel < 70) {
+                sanBar.className = 'h-full bg-gradient-to-r from-blood to-[#b83b3d] transition-all duration-700';
+                sanValue.className = 'font-mono text-[#d16667] font-semibold w-9 text-right';
+                sanContainer.classList.add('border-blood/50');
+            }
+
+            // 顯示低語警告浮動訊息
+            whisperText.textContent = whisperMessage;
+            whisperToast.classList.remove('opacity-0', 'translate-y-4');
+            whisperToast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                whisperToast.classList.remove('opacity-100', 'translate-y-0');
+                whisperToast.classList.add('opacity-0', 'translate-y-4');
+            }, 3400);
+
+            // 若音效已開啟，發出低沉微弱的脈衝警告音
+            if (isAudioPlaying) {
+                playWhisperPulse();
+            }
+        }
+
+        /* =====================================================================
+         * 3. 滑鼠提燈光暈 (Spotlight)
+         * ===================================================================== */
+        window.addEventListener('mousemove', (e) => {
+            document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+            document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+        });
+
+        /* =====================================================================
+         * 4. Web Audio API 深海環境低鳴音效合成器 (預設靜音)
+         * ===================================================================== */
+        let audioCtx = null;
+        let masterGain = null;
+        let isAudioPlaying = false;
+
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const audioIcon = document.getElementById('audioIcon');
+        const audioLabel = document.getElementById('audioLabel');
+
+        function initDeepSeaAudio() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.0;
+            masterGain.connect(audioCtx.destination);
+
+            // 低頻深海共鳴 Drone 1 (55Hz A1)
+            const osc1 = audioCtx.createOscillator();
+            osc1.type = 'sine';
+            osc1.frequency.value = 55;
+            const g1 = audioCtx.createGain();
+            g1.gain.value = 0.18;
+            osc1.connect(g1).connect(masterGain);
+            osc1.start();
+
+            // 低頻微失諧 Drone 2 (55.4Hz 製造微妙拍頻壓迫感)
+            const osc2 = audioCtx.createOscillator();
+            osc2.type = 'triangle';
+            osc2.frequency.value = 55.4;
+            const filter2 = audioCtx.createBiquadFilter();
+            filter2.type = 'lowpass';
+            filter2.frequency.value = 140;
+            const g2 = audioCtx.createGain();
+            g2.gain.value = 0.1;
+            osc2.connect(filter2).connect(g2).connect(masterGain);
+            osc2.start();
+
+            // 深海風聲 / 潮汐白噪音過濾
+            const bufferSize = audioCtx.sampleRate * 2;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            const whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            const noiseFilter = audioCtx.createBiquadFilter();
+            noiseFilter.type = 'lowpass';
+            noiseFilter.frequency.value = 260;
+
+            // 使用 LFO 讓風聲頻率緩慢起伏
+            const lfo = audioCtx.createOscillator();
+            lfo.frequency.value = 0.08;
+            const lfoGain = audioCtx.createGain();
+            lfoGain.gain.value = 110;
+            lfo.connect(lfoGain).connect(noiseFilter.frequency);
+            lfo.start();
+
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.value = 0.14;
+            whiteNoise.connect(noiseFilter).connect(noiseGain).connect(masterGain);
+            whiteNoise.start();
+        }
+
+        function playWhisperPulse() {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.6);
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.value = 320;
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.08, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+            osc.connect(filter).connect(gain).connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.7);
+        }
+
+        audioToggleBtn.addEventListener('click', () => {
+            if (!audioCtx) {
+                initDeepSeaAudio();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            isAudioPlaying = !isAudioPlaying;
+            const now = audioCtx.currentTime;
+
+            if (isAudioPlaying) {
+                masterGain.gain.cancelScheduledValues(now);
+                masterGain.gain.linearRampToValueAtTime(0.65, now + 1.2);
+                audioIcon.innerHTML = `
+                    <svg class="w-4 h-4 text-eldritch-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                `;
+                audioLabel.textContent = '深海低鳴：開啟';
+                audioToggleBtn.classList.add('border-eldritch/60', 'bg-deepsea/80');
+            } else {
+                masterGain.gain.cancelScheduledValues(now);
+                masterGain.gain.linearRampToValueAtTime(0.0, now + 0.8);
+                audioIcon.innerHTML = `
+                    <svg class="w-4 h-4 text-parchment-dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <line x1="23" y1="9" x2="17" y2="15"/>
+                        <line x1="17" y1="9" x2="23" y2="15"/>
+                    </svg>
+                `;
+                audioLabel.textContent = '深海低鳴：靜音';
+                audioToggleBtn.classList.remove('border-eldritch/60', 'bg-deepsea/80');
+            }
+        });
+
+        /* =====================================================================
+         * 5. 「檔案說明」彈窗控制
+         * ===================================================================== */
+        const aboutBtn = document.getElementById('aboutBtn');
+        const aboutModal = document.getElementById('aboutModal');
+        const aboutModalContent = document.getElementById('aboutModalContent');
+        const closeAboutBtn = document.getElementById('closeAboutBtn');
+        const confirmAboutBtn = document.getElementById('confirmAboutBtn');
+
+        function openAboutModal() {
+            aboutModal.classList.remove('hidden');
+            aboutModal.classList.add('flex');
+            setTimeout(() => {
+                aboutModal.classList.remove('opacity-0');
+                aboutModalContent.classList.remove('scale-95');
+                aboutModalContent.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeAboutModal() {
+            aboutModal.classList.add('opacity-0');
+            aboutModalContent.classList.remove('scale-100');
+            aboutModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                aboutModal.classList.remove('flex');
+                aboutModal.classList.add('hidden');
+            }, 250);
+        }
+
+        aboutBtn.addEventListener('click', openAboutModal);
+        closeAboutBtn.addEventListener('click', closeAboutModal);
+        confirmAboutBtn.addEventListener('click', closeAboutModal);
+        aboutModal.addEventListener('click', (e) => {
+            if (e.target === aboutModal) closeAboutModal();
+        });
+
+        // 初始化頁面
+        renderArchives();
+    </script>
+</body>
+</html>
