@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>印斯茅斯海濱度假村</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (r128) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #160c07;
+            font-family: 'Noto Serif TC', serif;
+            color: #f3e2cc;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        #game-canvas:active {
+            cursor: grabbing;
+        }
+        /* 復古琥珀褐色面板 */
+        .amber-panel {
+            background: linear-gradient(145deg, rgba(42, 23, 13, 0.92), rgba(26, 13, 7, 0.94));
+            border: 1px solid rgba(196, 128, 68, 0.45);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 200, 140, 0.12);
+            backdrop-filter: blur(6px);
+        }
+        .amber-btn {
+            background: linear-gradient(180deg, #8c4a20 0%, #5c2d10 100%);
+            border: 1px solid #c97f42;
+            color: #fdf1e2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            transition: all 0.2s ease;
+        }
+        .amber-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #a85b29 0%, #703715 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(196, 110, 45, 0.35);
+        }
+        .amber-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .danger-btn {
+            background: linear-gradient(180deg, #7f251b 0%, #4d130d 100%);
+            border: 1px solid #b84a39;
+            color: #fee2e2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            transition: all 0.2s ease;
+        }
+        .danger-btn:hover:not(:disabled) {
+            background: linear-gradient(180deg, #9c2e22 0%, #631911 100%);
+            transform: translateY(-1px);
+        }
+        .subtle-btn {
+            background: rgba(58, 33, 18, 0.85);
+            border: 1px solid rgba(196, 128, 68, 0.4);
+            color: #e6cbb0;
+            transition: all 0.2s ease;
+        }
+        .subtle-btn:hover {
+            background: rgba(84, 48, 26, 0.95);
+            border-color: rgba(218, 150, 86, 0.7);
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 8px rgba(217, 138, 54, 0.35); }
+            50% { box-shadow: 0 0 18px rgba(245, 170, 76, 0.75); }
+        }
+        .task-active {
+            border-color: rgba(245, 170, 76, 0.85) !important;
+            background: rgba(120, 62, 22, 0.38);
+            animation: pulseGold 2s infinite;
+        }
+        /* 自訂滑桿樣式 */
+        input[type="range"].amber-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #3d2112;
+            border: 1px solid rgba(196, 128, 68, 0.4);
+            outline: none;
+        }
+        input[type="range"].amber-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #d98236;
+            border: 2px solid #fdf1e2;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+    <!-- 3D 渲染畫布 -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 準星 -->
+    <div id="crosshair" class="pointer-events-none fixed inset-0 flex items-center justify-center hidden z-10">
+        <div class="w-2.5 h-2.5 rounded-full border border-amber-300/70 bg-amber-400/20"></div>
+    </div>
+
+    <!-- 標題畫面 -->
+    <div id="title-screen" class="fixed inset-0 z-40 flex items-center justify-center bg-[#140a05]/92 p-4">
+        <div class="amber-panel max-w-lg w-full rounded-2xl p-8 text-center">
+            <p class="text-xs tracking-[0.35em] text-amber-400/80 uppercase mb-2">Seaside Resort Housekeeping</p>
+            <h1 class="text-3xl sm:text-4xl font-bold text-amber-100 tracking-wider mb-4">印斯茅斯海濱度假村</h1>
+            <div class="h-px w-24 mx-auto bg-amber-600/50 mb-5"></div>
+            <p class="text-sm sm:text-base text-amber-100/80 leading-relaxed mb-6">
+                歡迎入職海濱度假村。你的工作是完成《員工手冊》上的整理清單，整理剛退房的客房。<br>
+                但這裡偶爾會入住「無法理解的客人」——若在房內發現任何異常痕跡，請立刻<span class="text-red-300 font-semibold">退出房間並通報</span>。
+            </p>
+            <div class="text-xs text-amber-200/70 bg-black/25 rounded-xl p-4 mb-6 text-left space-y-1.5 border border-amber-700/30">
+                <p>• <span class="text-amber-300">拖曳滑鼠／滑動螢幕</span>：環顧 3D 客房</p>
+                <p>• <span class="text-amber-300">點擊物件</span>：完成整理清單上的所有項目</p>
+                <p>• <span class="text-amber-300">通關條件</span>：連續正確處理指定數量的客房</p>
+                <p>• <span class="text-amber-300">失敗懲罰</span>：漏報異常、誤報正常，或未整理完就前進，都必須從第 1 間重來</p>
+            </div>
+            <!-- 遊戲長度選擇 -->
+            <div class="mb-5">
+                <p class="text-xs text-amber-300/90 tracking-widest mb-2.5">選擇執勤長度</p>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" data-length="6" class="length-btn amber-btn py-2 rounded-lg text-sm font-semibold cursor-pointer">快速 (6關)</button>
+                    <button type="button" data-length="11" class="length-btn subtle-btn py-2 rounded-lg text-sm font-semibold cursor-pointer">中等 (11關)</button>
+                    <button type="button" data-length="16" class="length-btn subtle-btn py-2 rounded-lg text-sm font-semibold cursor-pointer">困難 (16關)</button>
+                </div>
+                <div id="room-hint" class="text-xs text-amber-200/70 mt-0.5">請環顧房間並完成整理清單</div>
+            </div>
+            <button id="start-btn" class="amber-btn w-full py-3.5 rounded-xl text-lg font-bold tracking-widest cursor-pointer">
+                開始執勤
+            </button>
+        </div>
+    </div>
+
+    <!-- 遊戲中 HUD -->
+    <div id="hud" class="hidden pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3 sm:p-5">
+        <!-- 上方列：房間進度 + 右上角設定齒輪 -->
+        <div class="flex items-start justify-between gap-3">
+            <div class="amber-panel pointer-events-auto rounded-xl px-4 py-2.5">
+                <div class="flex items-center gap-3">
+                    <span class="text-xs tracking-widest text-amber-400/90">房號</span>
+                    <span id="room-counter" class="text-lg font-bold text-amber-100">Room 1 / 6</span>
+                </div>
+                <div id="room-hint" class="text-xs text-amber-200/70 mt-0.5">請環顧房間並依手冊順序整理</div>
+            </div>
+
+            <!-- 右上角齒輪設定按鈕 -->
+            <button id="settings-btn" title="設定" class="amber-panel pointer-events-auto rounded-xl p-2.5 text-amber-200 hover:text-amber-100 hover:border-amber-400 transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 左側員工手冊 -->
+        <div class="my-auto max-w-[230px] sm:max-w-[260px]">
+            <div class="amber-panel pointer-events-auto rounded-xl p-3.5">
+                <div class="flex items-center justify-between border-b border-amber-700/40 pb-2 mb-2.5">
+                    <span class="text-sm font-bold text-amber-200 tracking-wide">員工手冊：整理清單</span>
+                    <span id="task-progress" class="text-xs text-amber-400">0/4</span>
+                </div>
+                <ul id="task-list" class="space-y-2 text-xs sm:text-sm"></ul>
+            </div>
+        </div>
+
+        <!-- 下方操作按鈕 -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 pb-1">
+            <button id="report-btn" class="danger-btn pointer-events-auto rounded-xl px-5 py-3 text-sm sm:text-base font-bold tracking-wider cursor-pointer min-w-[165px]">
+                退出房間並通報
+            </button>
+            <button id="next-btn" class="amber-btn pointer-events-auto rounded-xl px-5 py-3 text-sm sm:text-base font-bold tracking-wider cursor-pointer min-w-[165px]">
+                整理完成
+            </button>
+        </div>
+    </div>
+
+    <!-- 提示 Toast -->
+    <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-30 opacity-0 transition-opacity duration-300">
+        <div class="amber-panel rounded-full px-5 py-2 text-sm text-amber-100 font-semibold"></div>
+    </div>
+
+    <!-- 設定選單 Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div class="amber-panel max-w-sm w-full rounded-2xl p-6">
+            <div class="flex items-center justify-between border-b border-amber-700/40 pb-3 mb-5">
+                <h2 class="text-xl font-bold text-amber-100">設定</h2>
+                <button id="close-settings-btn" class="text-amber-300 hover:text-amber-100 text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="space-y-4 mb-6">
+                <div>
+                    <div class="flex justify-between text-xs text-amber-200 mb-1.5">
+                        <span>背景音樂音量</span>
+                        <span id="music-vol-label">50%</span>
+                    </div>
+                    <input id="music-vol" type="range" min="0" max="100" value="50" class="amber-slider">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs text-amber-200 mb-1.5">
+                        <span>遊戲音效音量</span>
+                        <span id="sfx-vol-label">70%</span>
+                    </div>
+                    <input id="sfx-vol" type="range" min="0" max="100" value="70" class="amber-slider">
+                </div>
+            </div>
+            <div class="space-y-2.5">
+                <button id="settings-restart-btn" class="amber-btn w-full py-2.5 rounded-xl font-semibold cursor-pointer">重新開始</button>
+                <button id="settings-title-btn" class="subtle-btn w-full py-2.5 rounded-xl font-semibold cursor-pointer">回到標題頁</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 結果 Modal (通關 / 失敗 / 通報成功) -->
+    <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+        <div class="amber-panel max-w-md w-full rounded-2xl p-7 text-center">
+            <h2 id="modal-title" class="text-2xl font-bold mb-3 text-amber-100"></h2>
+            <p id="modal-desc" class="text-sm sm:text-base text-amber-100/85 leading-relaxed mb-6"></p>
+            <div id="modal-actions" class="flex flex-col sm:flex-row gap-3 justify-center"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===========================
+        // 遊戲資料與 30 種異常清單
+        // ===========================
+        const TASKS = [
+            { id: 'bed', label: '整理床鋪' },
+            { id: 'trash', label: '清空垃圾桶' },
+            { id: 'mirror', label: '擦拭鏡子' },
+            { id: 'window', label: '檢查海景窗' }
+        ];
+
+        const ANOMALIES = [
+            { id: 1, name: '扭曲椅子', desc: '書桌旁的木椅呈現違反常理的扭曲結構。' },
+            { id: 2, name: '牆上符號', desc: '牆壁上浮現了暗沉而繁複的未知符文。' },
+            { id: 3, name: '牆角菌斑', desc: '牆角滋生了密集的深色不明菌斑。' },
+            { id: 4, name: '深海觸手', desc: '床邊地板伸出了一條帶吸盤的濕滑觸手。' },
+            { id: 5, name: '鏡中黑影', desc: '浴室鏡子裡映出一個不屬於你的人影。' },
+            { id: 6, name: '窗外的巨影', desc: '窗外的十字窗框後方隱約佇立著龐大黑影。' },
+            { id: 7, name: '巨型貝殼', desc: '地板上出現了一枚不該存在的巨大扇貝殼。' },
+            { id: 8, name: '床單滲水', desc: '床鋪表面滲出了大灘暗沉的海水水漬。' },
+            { id: 9, name: '血色天空', desc: '窗外的夜空與海平線染成了詭異的暗紅色。' },
+            { id: 10, name: '倒置的時鐘', desc: '牆上的掛鐘刻度與指針完全顛倒。' },
+            { id: 11, name: '歪斜的畫作', desc: '牆上的海景油畫嚴重傾斜並泛出紅光。' },
+            { id: 12, name: '地毯上的腳印', desc: '地毯上留著一排類似野獸的濕漉腳印。' },
+            { id: 13, name: '天花板的黏液', desc: '天花板垂下數條深色黏稠的液體。' },
+            { id: 14, name: '漆黑的月亮', desc: '窗外的月亮變得如同黑洞般漆黑。' },
+            { id: 15, name: '天花板的眼陣', desc: '天花板上出現許多佈滿血絲、朝下凝視的眼球。' },
+            { id: 16, name: '書桌上的詭異雕像', desc: '書桌上多了一座難以名狀的生物雕像。' },
+            { id: 17, name: '異變的垃圾桶', desc: '垃圾桶內溢出暗色凹凸不平的肉質球體。' },
+            { id: 18, name: '低語的陰影球', desc: '房內角落漂浮著表面崎嶇扭曲的陰影球。' },
+            { id: 19, name: '懸浮的枕頭', desc: '床上的枕頭違反重力漂浮在半空中。' },
+            { id: 20, name: '血色地毯', desc: '原本的編織地毯變成了暗紅濕潤的色澤。' },
+            { id: 21, name: '房門變形', desc: '身後的房門異常放大並化為死寂的黑色。' },
+            { id: 22, name: '漂浮的魚群', desc: '房間上方有深暗色的魚群在空氣中游動。' },
+            { id: 23, name: '書桌漂浮', desc: '整張木質書桌離地浮在半空。' },
+            { id: 24, name: '床頭燈熄滅與鬼火', desc: '床頭燈消失，取而代之的是一團浮動的蒼白鬼火。' },
+            { id: 25, name: '多出的椅腳', desc: '書桌椅子下方長出了異常多餘的腿。' },
+            { id: 26, name: '顛倒的家具色澤', desc: '房內牆壁與燈光陷入詭異的深綠光影。' },
+            { id: 27, name: '地板上的裂縫', desc: '地毯下方的木地板裂開了一道曲折的深縫。' },
+            { id: 28, name: '膨脹的床鋪', desc: '整張床異常膨大，幾乎壓迫到走道。' },
+            { id: 29, name: '窗台上的海星群', desc: '窗台上爬滿了尖刺明顯的深紅海星。' },
+            { id: 30, name: '脈動的肉瘤', desc: '地板角落出現了一顆會規律呼吸脈動的暗紅肉瘤。' }
+        ];
+
+        // 遊戲狀態
+        const gameState = {
+            roomNumber: 1,
+            maxRooms: 6,
+            hasAnomaly: false,
+            currentAnomaly: null,
+            usedAnomalies: [],
+            completedTasks: [],
+            isPlaying: false,
+            musicVol: 0.5,
+            sfxVol: 0.7
+        };
+
+        // 音訊系統 (Tone.js)
+        let audioReady = false;
+        let ambientSynth = null;
+        let melodyLoop = null;
+        let ambientGain = null;
+        let sfxGain = null;
+
+        async function initAudio() {
+            if (audioReady) return;
+            try {
+                await Tone.start();
+                ambientGain = new Tone.Gain(gameState.musicVol * 0.22).toDestination();
+                sfxGain = new Tone.Gain(gameState.sfxVol * 0.45).toDestination();
+
+                // 深海低音氛圍 (Drone)
+                const droneFilter = new Tone.Filter(180, 'lowpass').connect(ambientGain);
+                const drone = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 3, decay: 2, sustain: 1, release: 4 }
+                }).connect(droneFilter);
+                drone.triggerAttack('D1');
+
+                // 緩慢懸疑的復古鐘琴／鋼琴旋律
+                const reverb = new Tone.Reverb({ decay: 4.5, wet: 0.65 }).connect(ambientGain);
+                ambientSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.08, decay: 1.8, sustain: 0.15, release: 2.8 }
+                }).connect(reverb);
+
+                const notes = ['D4', 'F4', 'A4', 'E4', 'Bb3', 'A3', 'G4', 'F4'];
+                let noteIdx = 0;
+                melodyLoop = new Tone.Loop(time => {
+                    ambientSynth.triggerAttackRelease(notes[noteIdx % notes.length], '2n', time, 0.35);
+                    if (noteIdx % 2 === 0) {
+                        ambientSynth.triggerAttackRelease('D2', '1n', time, 0.22);
+                    }
+                    noteIdx++;
+                }, '1n').start(0);
+                Tone.Transport.bpm.value = 52;
+                Tone.Transport.start();
+                audioReady = true;
+            } catch (e) {
+                console.warn('音訊初始化略過:', e);
+            }
+        }
+
+        function playSfx(type) {
+            if (!audioReady || gameState.sfxVol <= 0) return;
+            try {
+                const synth = new Tone.Synth({
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
+                }).connect(sfxGain);
+                if (type === 'task') synth.triggerAttackRelease('E4', '8n');
+                else if (type === 'error') synth.triggerAttackRelease('A2', '4n');
+                else if (type === 'ok') synth.triggerAttackRelease('C5', '8n');
+            } catch (e) {}
+        }
+
+        // ===========================
+        // Three.js 場景與程序化紋理
+        // ===========================
+        const canvas = document.getElementById('game-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x1a0f09);
+        scene.fog = new THREE.FogExp2(0x1a0f09, 0.075);
+
+        const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 1.65, 2.5);
+
+        // 燈光（暖橘褐色氛圍）
+        const ambientLight = new THREE.AmbientLight(0xd99b66, 0.65);
+        scene.add(ambientLight);
+        const ceilingLight = new THREE.PointLight(0xffb878, 1.15, 14);
+        ceilingLight.position.set(0, 3.6, 0);
+        scene.add(ceilingLight);
+        const lampLight = new THREE.PointLight(0xff9f45, 0.9, 6);
+        lampLight.position.set(1.5, 1.5, -2.7);
+        scene.add(lampLight);
+
+        const roomGroup = new THREE.Group();
+        const anomalyGroup = new THREE.Group();
+        scene.add(roomGroup);
+        scene.add(anomalyGroup);
+
+        const roomRefs = {};
+        const interactables = [];
+
+        // 生成程序化 Canvas 紋理
+        function createProceduralTexture(type) {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+
+            if (type === 'wood') {
+                ctx.fillStyle = '#4a2e1b';
+                ctx.fillRect(0, 0, 512, 512);
+                for (let y = 0; y < 512; y += 64) {
+                    ctx.fillStyle = `rgba(${60 + Math.random()*30}, ${35 + Math.random()*18}, 18, 0.45)`;
+                    ctx.fillRect(0, y, 512, 62);
+                    ctx.fillStyle = 'rgba(20, 10, 4, 0.7)';
+                    ctx.fillRect(0, y + 62, 512, 2);
+                    for (let i = 0; i < 18; i++) {
+                        ctx.fillStyle = `rgba(30, 16, 8, ${0.12 + Math.random()*0.15})`;
+                        ctx.fillRect(0, y + Math.random()*60, 512, 1 + Math.random()*2);
+                    }
+                }
+            } else if (type === 'wall') {
+                ctx.fillStyle = '#5c3c28';
+                ctx.fillRect(0, 0, 512, 512);
+                for (let x = 0; x < 512; x += 32) {
+                    ctx.fillStyle = x % 64 === 0 ? 'rgba(35, 20, 10, 0.16)' : 'rgba(220, 175, 130, 0.05)';
+                    ctx.fillRect(x, 0, 16, 512);
+                }
+                for (let i = 0; i < 800; i++) {
+                    ctx.fillStyle = 'rgba(20, 10, 5, 0.06)';
+                    ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2);
+                }
+            } else if (type === 'carpet') {
+                ctx.fillStyle = '#6b3b24';
+                ctx.fillRect(0, 0, 512, 512);
+                ctx.strokeStyle = 'rgba(214, 155, 92, 0.35)';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(24, 24, 464, 464);
+                ctx.lineWidth = 4;
+                ctx.strokeRect(48, 48, 416, 416);
+                for (let i = 0; i < 2000; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(30, 15, 5, 0.15)' : 'rgba(255, 210, 160, 0.08)';
+                    ctx.fillRect(Math.random()*512, Math.random()*512, 3, 2);
+                }
+            } else if (type === 'bed') {
+                ctx.fillStyle = '#d8c5b0';
+                ctx.fillRect(0, 0, 512, 512);
+                for (let y = 0; y < 512; y += 8) {
+                    ctx.fillStyle = 'rgba(90, 60, 35, 0.06)';
+                    ctx.fillRect(0, y, 512, 2);
+                }
+                for (let x = 0; x < 512; x += 8) {
+                    ctx.fillStyle = 'rgba(90, 60, 35, 0.04)';
+                    ctx.fillRect(x, 0, 2, 512);
+                }
+            } else if (type === 'ocean') {
+                const g = ctx.createLinearGradient(0, 0, 0, 512);
+                g.addColorStop(0, '#0c1220');
+                g.addColorStop(0.55, '#1b2838');
+                g.addColorStop(0.58, '#0b1e28');
+                g.addColorStop(1, '#040a10');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 512, 512);
+                // 海面波光
+                for (let i = 0; i < 40; i++) {
+                    ctx.fillStyle = `rgba(240, 215, 175, ${0.06 + Math.random()*0.15})`;
+                    ctx.fillRect(140 + Math.random()*230, 305 + i * 5, 20 + Math.random()*60, 2);
+                }
+            } else if (type === 'bloodOcean') {
+                const g = ctx.createLinearGradient(0, 0, 0, 512);
+                g.addColorStop(0, '#4a0606');
+                g.addColorStop(0.55, '#9e1919');
+                g.addColorStop(0.58, '#5e0a0a');
+                g.addColorStop(1, '#260303');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 512, 512);
+                for (let i = 0; i < 40; i++) {
+                    ctx.fillStyle = `rgba(255, 95, 95, ${0.12 + Math.random()*0.2})`;
+                    ctx.fillRect(120 + Math.random()*270, 305 + i * 5, 24 + Math.random()*65, 2);
+                }
+            } else if (type === 'mirror') {
+                const g = ctx.createLinearGradient(0, 0, 512, 512);
+                g.addColorStop(0, '#7c8b99');
+                g.addColorStop(0.5, '#b2c2d1');
+                g.addColorStop(1, '#586573');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 512, 512);
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.beginPath(); ctx.moveTo(80, 0); ctx.lineTo(180, 0); ctx.lineTo(0, 260); ctx.lineTo(0, 140); ctx.closePath(); ctx.fill();
+            } else if (type === 'door') {
+                ctx.fillStyle = '#4a2c1a';
+                ctx.fillRect(0, 0, 512, 512);
+                for (let i = 0; i < 120; i++) {
+                    ctx.fillStyle = `rgba(${30 + Math.random()*25}, ${15 + Math.random()*15}, 8, ${0.15 + Math.random()*0.15})`;
+                    ctx.fillRect(Math.random()*512, 0, 2 + Math.random()*5, 512);
+                }
+                ctx.strokeStyle = 'rgba(20, 10, 4, 0.85)';
+                ctx.lineWidth = 18;
+                ctx.strokeRect(9, 9, 494, 494);
+                const drawPanel = (y, h) => {
+                    ctx.fillStyle = 'rgba(28, 14, 6, 0.4)';
+                    ctx.fillRect(68, y, 376, h);
+                    ctx.strokeStyle = 'rgba(130, 82, 50, 0.55)';
+                    ctx.lineWidth = 8;
+                    ctx.strokeRect(72, y + 4, 368, h - 8);
+                    ctx.strokeStyle = 'rgba(18, 8, 2, 0.8)';
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(86, y + 18, 340, h - 36);
+                };
+                drawPanel(48, 195);
+                drawPanel(275, 190);
+            } else if (type === 'painting') {
+                const pGrad = ctx.createLinearGradient(0, 0, 0, 512);
+                pGrad.addColorStop(0, '#2c3e4c');
+                pGrad.addColorStop(0.42, '#8c5e3c');
+                pGrad.addColorStop(0.54, '#c48a54');
+                pGrad.addColorStop(0.56, '#1a3038');
+                pGrad.addColorStop(1, '#0d1a20');
+                ctx.fillStyle = pGrad;
+                ctx.fillRect(0, 0, 512, 512);
+                for (let i = 0; i < 40; i++) {
+                    ctx.fillStyle = `rgba(255, 220, 180, ${0.06 + Math.random()*0.1})`;
+                    ctx.fillRect(Math.random()*420, 80 + Math.random()*150, 45 + Math.random()*90, 8 + Math.random()*14);
+                }
+                ctx.fillStyle = '#181412';
+                ctx.beginPath(); ctx.moveTo(40, 286); ctx.lineTo(135, 250); ctx.lineTo(220, 286); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#d6c7b2';
+                ctx.fillRect(128, 188, 16, 66);
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath(); ctx.arc(136, 184, 7, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#141210';
+                ctx.beginPath(); ctx.moveTo(310, 318); ctx.lineTo(380, 318); ctx.lineTo(368, 332); ctx.lineTo(322, 332); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#c8b8a6';
+                ctx.beginPath(); ctx.moveTo(344, 314); ctx.lineTo(344, 240); ctx.lineTo(376, 308); ctx.closePath(); ctx.fill();
+                for (let i = 0; i < 24; i++) {
+                    ctx.fillStyle = `rgba(220, 175, 115, ${0.1 + Math.random()*0.18})`;
+                    ctx.fillRect(100 + Math.random()*300, 294 + i * 8, 25 + Math.random()*65, 3);
+                }
+            } else if (type === 'eye') {
+                ctx.fillStyle = '#f5eee6';
+                ctx.fillRect(0, 0, 512, 512);
+                for (let i = 0; i < 35; i++) {
+                    ctx.strokeStyle = `rgba(180, 20, 20, ${0.25 + Math.random()*0.45})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.random()*512, Math.random()*512);
+                    ctx.quadraticCurveTo(256, 256, Math.random()*512, Math.random()*512);
+                    ctx.stroke();
+                }
+                const iris = ctx.createRadialGradient(256, 256, 22, 256, 256, 110);
+                iris.addColorStop(0, '#0a0a0a');
+                iris.addColorStop(0.45, '#b45309');
+                iris.addColorStop(0.85, '#451a03');
+                iris.addColorStop(1, 'rgba(69,26,3,0)');
+                ctx.fillStyle = iris;
+                ctx.beginPath(); ctx.arc(256, 256, 110, 0, Math.PI*2); ctx.fill();
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            if (type === 'wood' || type === 'wall') tex.repeat.set(2, 2);
+            return tex;
+        }
+
+        function buildRoom() {
+            const woodTex = createProceduralTexture('wood');
+            const wallTex = createProceduralTexture('wall');
+            const carpetTex = createProceduralTexture('carpet');
+            const bedTex = createProceduralTexture('bed');
+            const oceanTex = createProceduralTexture('ocean');
+            const mirrorTex = createProceduralTexture('mirror');
+            const doorTex = createProceduralTexture('door');
+            const paintingTex = createProceduralTexture('painting');
+            roomRefs.eyeTex = createProceduralTexture('eye');
+
+            // 地板
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(8, 8),
+                new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.72 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            roomGroup.add(floor);
+
+            // 天花板
+            const ceiling = new THREE.Mesh(
+                new THREE.PlaneGeometry(8, 8),
+                new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.9 })
+            );
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.y = 3.8;
+            roomGroup.add(ceiling);
+
+            // 四面牆
+            const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.85 });
+            roomRefs.wallMat = wallMat;
+            const makeWall = (x, z, ry) => {
+                const w = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), wallMat);
+                w.position.set(x, 1.9, z);
+                w.rotation.y = ry;
+                roomGroup.add(w);
+            };
+            makeWall(0, -4, 0);
+            makeWall(0, 4, Math.PI);
+            makeWall(-4, 0, Math.PI / 2);
+            makeWall(4, 0, -Math.PI / 2);
+
+            // 地毯
+            const carpet = new THREE.Mesh(
+                new THREE.PlaneGeometry(3.4, 2.4),
+                new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.95 })
+            );
+            carpet.rotation.x = -Math.PI / 2;
+            carpet.position.set(0, 0.015, -0.3);
+            roomGroup.add(carpet);
+            roomRefs.carpet = carpet;
+
+            // 床鋪 (可互動: bed)
+            const bedGroup = new THREE.Group();
+            const frame = new THREE.Mesh(
+                new THREE.BoxGeometry(2.1, 0.38, 2.5),
+                new THREE.MeshStandardMaterial({ map: woodTex, color: 0x5c3822, roughness: 0.65 })
+            );
+            frame.position.y = 0.25;
+            bedGroup.add(frame);
+            const headboard = new THREE.Mesh(
+                new THREE.BoxGeometry(2.1, 1.1, 0.14),
+                new THREE.MeshStandardMaterial({ map: woodTex, color: 0x452817, roughness: 0.6 })
+            );
+            headboard.position.set(0, 0.65, -1.2);
+            bedGroup.add(headboard);
+            const mattress = new THREE.Mesh(
+                new THREE.BoxGeometry(1.96, 0.28, 2.34),
+                new THREE.MeshStandardMaterial({ map: bedTex, roughness: 0.85 })
+            );
+            mattress.position.set(0, 0.56, 0.02);
+            bedGroup.add(mattress);
+            const blanket = new THREE.Mesh(
+                new THREE.BoxGeometry(2.02, 0.14, 1.48),
+                new THREE.MeshStandardMaterial({ color: 0x8f4b28, roughness: 0.9 })
+            );
+            blanket.position.set(0, 0.68, 0.44);
+            bedGroup.add(blanket);
+            // 枕頭
+            const pillowMat = new THREE.MeshStandardMaterial({ color: 0xf2e6d8, roughness: 0.9 });
+            const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 0.45), pillowMat);
+            p1.position.set(-0.48, 0.76, -0.82);
+            const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 0.45), pillowMat);
+            p2.position.set(0.48, 0.76, -0.82);
+            bedGroup.add(p1, p2);
+            bedGroup.position.set(-0.2, 0, -2.55);
+            bedGroup.userData.taskId = 'bed';
+            bedGroup.traverse(o => { o.userData.taskId = 'bed'; });
+            roomGroup.add(bedGroup);
+            roomRefs.bedGroup = bedGroup;
+            roomRefs.pillows = [p1, p2];
+            roomRefs.blanket = blanket;
+            interactables.push(mattress, blanket);
+
+            // 床頭櫃與床頭燈
+            const nightstand = new THREE.Mesh(
+                new THREE.BoxGeometry(0.6, 0.62, 0.55),
+                new THREE.MeshStandardMaterial({ map: woodTex, color: 0x4d2e1b, roughness: 0.65 })
+            );
+            nightstand.position.set(1.5, 0.31, -2.7);
+            roomGroup.add(nightstand);
+            const lampGroup = new THREE.Group();
+            const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.35, 12), new THREE.MeshStandardMaterial({ color: 0xb8862e, metalness: 0.75, roughness: 0.3 }));
+            const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 0.28, 16), new THREE.MeshStandardMaterial({ color: 0xffe4b5, emissive: 0xd98a36, emissiveIntensity: 0.45 }));
+            lampShade.position.y = 0.26;
+            lampGroup.add(lampBase, lampShade);
+            lampGroup.position.set(1.5, 0.8, -2.7);
+            roomGroup.add(lampGroup);
+            roomRefs.lamp = lampGroup;
+
+            // 垃圾桶 (可互動: trash)
+            const trash = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.2, 0.15, 0.46, 16),
+                new THREE.MeshStandardMaterial({ color: 0x7a4e2a, metalness: 0.6, roughness: 0.4 })
+            );
+            trash.position.set(1.5, 0.23, -1.9);
+            trash.userData.taskId = 'trash';
+            roomGroup.add(trash);
+            roomRefs.trash = trash;
+            interactables.push(trash);
+
+            // 海景窗 (可互動: window)
+            const windowGroup = new THREE.Group();
+            const skyPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.6, 1.55),
+                new THREE.MeshBasicMaterial({ map: oceanTex })
+            );
+            skyPlane.position.z = -0.05;
+            windowGroup.add(skyPlane);
+            // 月亮
+            const moon = new THREE.Mesh(new THREE.CircleGeometry(0.18, 24), new THREE.MeshBasicMaterial({ color: 0xfff0cc }));
+            moon.position.set(0.65, 0.42, -0.03);
+            windowGroup.add(moon);
+            // 十字窗框 (位於黑影之前)
+            const frameMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x3d2415, roughness: 0.6 });
+            const barH = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.08, 0.09), frameMat);
+            const barV = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.65, 0.09), frameMat);
+            barH.position.z = 0.03;
+            barV.position.z = 0.03;
+            windowGroup.add(barH, barV);
+            const sill = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.1, 0.25), frameMat);
+            sill.position.set(0, -0.82, 0.08);
+            windowGroup.add(sill);
+            windowGroup.position.set(0, 2.15, -3.93);
+            windowGroup.traverse(o => { o.userData.taskId = 'window'; });
+            roomGroup.add(windowGroup);
+            roomRefs.skyPlane = skyPlane;
+            roomRefs.moon = moon;
+            interactables.push(skyPlane);
+
+            // 浴室鏡子 (可互動: mirror)
+            const mirrorGroup = new THREE.Group();
+            const mFrame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.4, 1.0), frameMat);
+            const mGlass = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.86, 1.24),
+                new THREE.MeshStandardMaterial({ map: mirrorTex, metalness: 0.65, roughness: 0.15 })
+            );
+            mGlass.rotation.y = -Math.PI / 2;
+            mGlass.position.x = -0.045;
+            mirrorGroup.add(mFrame, mGlass);
+            mirrorGroup.position.set(3.92, 1.65, -0.5);
+            mirrorGroup.traverse(o => { o.userData.taskId = 'mirror'; });
+            roomGroup.add(mirrorGroup);
+            interactables.push(mGlass);
+
+            // 房門 (實木鑲板 + 黃銅門把)
+            const doorGroup = new THREE.Group();
+            const doorPanel = new THREE.Mesh(
+                new THREE.BoxGeometry(1.2, 2.3, 0.1),
+                new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.58, metalness: 0.08 })
+            );
+            doorGroup.add(doorPanel);
+            const knob = new THREE.Mesh(
+                new THREE.SphereGeometry(0.055, 14, 14),
+                new THREE.MeshStandardMaterial({ color: 0xd4a346, metalness: 0.85, roughness: 0.25 })
+            );
+            knob.position.set(-0.42, -0.05, -0.09);
+            const knobPlate = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.045, 0.045, 0.02, 16),
+                new THREE.MeshStandardMaterial({ color: 0xb8862e, metalness: 0.85, roughness: 0.3 })
+            );
+            knobPlate.rotation.x = Math.PI / 2;
+            knobPlate.position.set(-0.42, -0.05, -0.055);
+            doorGroup.add(knob, knobPlate);
+            doorGroup.position.set(0, 1.15, 3.92);
+            roomGroup.add(doorGroup);
+            roomRefs.door = doorGroup;
+            roomRefs.doorPanel = doorPanel;
+            roomRefs.oceanTex = oceanTex;
+            roomRefs.bloodOceanTex = createProceduralTexture('bloodOcean');
+            const paintingGroup = new THREE.Group();
+            const pFrame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.96, 1.28), frameMat);
+            const pCanvas = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.8), new THREE.MeshStandardMaterial({ map: paintingTex, roughness: 0.72 }));
+            pCanvas.rotation.y = -Math.PI / 2;
+            pCanvas.position.x = -0.045;
+            paintingGroup.add(pFrame, pCanvas);
+            paintingGroup.position.set(3.92, 2.1, -2.5);
+            roomGroup.add(paintingGroup);
+            roomRefs.painting = paintingGroup;
+            roomRefs.paintingCanvas = pCanvas;
+
+            // 掛鐘 (左側牆)
+            const clockGroup = new THREE.Group();
+            const cRim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.03, 10, 24), frameMat);
+            const cFace = new THREE.Mesh(new THREE.CircleGeometry(0.26, 24), new THREE.MeshBasicMaterial({ color: 0xf0e1cc }));
+            cFace.position.z = 0.01;
+            const handH = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.14, 0.01), new THREE.MeshBasicMaterial({ color: 0x1a120b }));
+            handH.position.set(0, 0.06, 0.02);
+            const handM = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.2, 0.01), new THREE.MeshBasicMaterial({ color: 0x1a120b }));
+            handM.position.set(0.05, 0.05, 0.02);
+            handM.rotation.z = -0.7;
+            clockGroup.add(cRim, cFace, handH, handM);
+            clockGroup.rotation.y = Math.PI / 2;
+            clockGroup.position.set(-3.92, 2.35, -1.6);
+            roomGroup.add(clockGroup);
+            roomRefs.clock = clockGroup;
+
+            // 書桌與椅子 (左側)
+            const deskGroup = new THREE.Group();
+            const dTop = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.07, 1.5), new THREE.MeshStandardMaterial({ map: woodTex, color: 0x52311d }));
+            dTop.position.y = 0.78;
+            deskGroup.add(dTop);
+            [[-0.36, -0.68], [0.36, -0.68], [-0.36, 0.68], [0.36, 0.68]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.78, 0.07), frameMat);
+                leg.position.set(lx, 0.39, lz);
+                deskGroup.add(leg);
+            });
+            deskGroup.position.set(-3.2, 0, -1.6);
+            roomGroup.add(deskGroup);
+            roomRefs.desk = deskGroup;
+
+            const chairGroup = new THREE.Group();
+            const cSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 0.48), frameMat);
+            cSeat.position.y = 0.46;
+            const cBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.48), frameMat);
+            cBack.position.set(0.21, 0.74, 0);
+            chairGroup.add(cSeat, cBack);
+            [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.05), frameMat);
+                leg.position.set(lx, 0.23, lz);
+                chairGroup.add(leg);
+            });
+            chairGroup.position.set(-2.35, 0, -1.6);
+            roomGroup.add(chairGroup);
+            roomRefs.chair = chairGroup;
+        }
+
+        // 清除異常並復原房間
+        function clearAnomalies() {
+            while (anomalyGroup.children.length > 0) {
+                anomalyGroup.remove(anomalyGroup.children[0]);
+            }
+            if (roomRefs.skyPlane) {
+                roomRefs.skyPlane.material.map = roomRefs.oceanTex;
+                roomRefs.skyPlane.material.color.setHex(0xffffff);
+                roomRefs.skyPlane.material.needsUpdate = true;
+            }
+            if (roomRefs.moon) { roomRefs.moon.material.color.setHex(0xfff0cc); }
+            if (roomRefs.wallMat) roomRefs.wallMat.color.setHex(0xffffff);
+            if (roomRefs.carpet) roomRefs.carpet.material.color.setHex(0xffffff);
+            if (roomRefs.lamp) roomRefs.lamp.visible = true;
+            if (roomRefs.clock) roomRefs.clock.rotation.z = 0;
+            if (roomRefs.painting) roomRefs.painting.rotation.x = 0;
+            if (roomRefs.paintingCanvas) roomRefs.paintingCanvas.material.color.setHex(0xffffff);
+            if (roomRefs.bedGroup) roomRefs.bedGroup.scale.set(1, 1, 1);
+            if (roomRefs.pillows) {
+                roomRefs.pillows[0].position.y = 0.76;
+                roomRefs.pillows[0].rotation.set(0, 0, 0);
+                roomRefs.pillows[1].position.y = 0.76;
+                roomRefs.pillows[1].rotation.set(0, 0, 0);
+            }
+            if (roomRefs.door) {
+                roomRefs.door.scale.set(1, 1, 1);
+                roomRefs.door.rotation.set(0, 0, 0);
+            }
+            if (roomRefs.doorPanel) roomRefs.doorPanel.material.color.setHex(0xffffff);
+            if (roomRefs.desk) roomRefs.desk.position.y = 0;
+            if (roomRefs.chair) {
+                roomRefs.chair.scale.set(1, 1, 1);
+                roomRefs.chair.rotation.set(0, 0, 0);
+            }
+        }
+
+        // 套用 30 種異常
+        function applyAnomaly(id) {
+            clearAnomalies();
+            switch (id) {
+                case 1: // 扭曲椅子
+                    roomRefs.chair.scale.set(1.25, 1.55, 0.75);
+                    roomRefs.chair.rotation.set(0.28, 0.45, -0.35);
+                    break;
+                case 2: { // 牆上符號 (繁複的舊日圖騰)
+                    const tc = document.createElement('canvas');
+                    tc.width = 512;
+                    tc.height = 512;
+                    const tctx = tc.getContext('2d');
+                    tctx.strokeStyle = '#3b0b0b';
+                    tctx.fillStyle = '#3b0b0b';
+                    tctx.lineWidth = 10;
+                    // 外雙圈
+                    tctx.beginPath(); tctx.arc(256, 256, 210, 0, Math.PI * 2); tctx.stroke();
+                    tctx.lineWidth = 5;
+                    tctx.beginPath(); tctx.arc(256, 256, 178, 0, Math.PI * 2); tctx.stroke();
+                    // 環狀符文刻度
+                    for (let i = 0; i < 16; i++) {
+                        const a = (i / 16) * Math.PI * 2;
+                        tctx.beginPath();
+                        tctx.moveTo(256 + Math.cos(a) * 178, 256 + Math.sin(a) * 178);
+                        tctx.lineTo(256 + Math.cos(a) * 210, 256 + Math.sin(a) * 210);
+                        tctx.stroke();
+                    }
+                    // 五角星芒與幾何交錯
+                    tctx.lineWidth = 8;
+                    tctx.beginPath();
+                    for (let i = 0; i <= 5; i++) {
+                        const a = -Math.PI / 2 + (i * 4 * Math.PI) / 5;
+                        const x = 256 + Math.cos(a) * 165;
+                        const y = 256 + Math.sin(a) * 165;
+                        if (i === 0) tctx.moveTo(x, y);
+                        else tctx.lineTo(x, y);
+                    }
+                    tctx.stroke();
+                    // 中心之眼圖騰
+                    tctx.beginPath();
+                    tctx.moveTo(192, 256);
+                    tctx.quadraticCurveTo(256, 206, 320, 256);
+                    tctx.quadraticCurveTo(256, 306, 192, 256);
+                    tctx.stroke();
+                    tctx.beginPath(); tctx.arc(256, 256, 20, 0, Math.PI * 2); tctx.fill();
+                    // 垂直尖枝
+                    tctx.lineWidth = 7;
+                    tctx.beginPath(); tctx.moveTo(256, 48); tctx.lineTo(256, 464); tctx.stroke();
+                    const totemTex = new THREE.CanvasTexture(tc);
+                    const totemPlane = new THREE.Mesh(
+                        new THREE.PlaneGeometry(1.15, 1.15),
+                        new THREE.MeshBasicMaterial({ map: totemTex, transparent: true, depthWrite: false })
+                    );
+                    totemPlane.position.set(-2.3, 2.2, -3.93);
+                    anomalyGroup.add(totemPlane);
+                    break;
+                }
+                case 3: { // 牆角菌斑 (密集且暗沉的深色菌斑群)
+                    const sporeMatDark = new THREE.MeshStandardMaterial({ color: 0x1a2117, roughness: 0.92 });
+                    const sporeMatMid = new THREE.MeshStandardMaterial({ color: 0x262b1c, roughness: 0.88 });
+                    const cornerX = 3.82, cornerZ = -3.82;
+                    for (let i = 0; i < 42; i++) {
+                        const r = 0.03 + Math.random() * 0.055;
+                        const spore = new THREE.Mesh(
+                            new THREE.SphereGeometry(r, 8, 8),
+                            i % 2 === 0 ? sporeMatDark : sporeMatMid
+                        );
+                        // 沿著右上牆角與地板交界處密集分佈
+                        const spreadX = Math.random() * 0.72;
+                        const spreadZ = Math.random() * 0.72;
+                        const spreadY = Math.random() * 0.85;
+                        spore.position.set(cornerX - spreadX, 0.03 + spreadY, cornerZ + spreadZ);
+                        spore.scale.set(1, 0.75 + Math.random() * 0.4, 1);
+                        anomalyGroup.add(spore);
+                    }
+                    break;
+                }
+                case 4: { // 深海觸手 (一體成形蜿蜒管狀幾何，底部埋入地板)
+                    const curve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(0.42, -0.18, -0.45),
+                        new THREE.Vector3(0.55, 0.25, -0.55),
+                        new THREE.Vector3(0.32, 0.68, -0.72),
+                        new THREE.Vector3(0.68, 1.12, -0.88),
+                        new THREE.Vector3(0.48, 1.52, -1.02)
+                    ]);
+                    const tentacleGeo = new THREE.TubeGeometry(curve, 36, 0.11, 14, false);
+                    const pos = tentacleGeo.attributes.position;
+                    for (let i = 0; i < pos.count; i++) {
+                        const vx = pos.getX(i);
+                        const vy = pos.getY(i);
+                        const vz = pos.getZ(i);
+                        const t = Math.max(0, Math.min(1, (vy + 0.18) / 1.7));
+                        // 越往尖端越收細，並加上微弱環狀紋理起伏
+                        const taper = 1.15 - t * 0.78;
+                        const ring = 1 + Math.sin(t * Math.PI * 14) * 0.08;
+                        const center = curve.getPointAt(t);
+                        pos.setXYZ(
+                            i,
+                            center.x + (vx - center.x) * taper * ring,
+                            vy,
+                            center.z + (vz - center.z) * taper * ring
+                        );
+                    }
+                    tentacleGeo.computeVertexNormals();
+                    const tentacleMat = new THREE.MeshStandardMaterial({
+                        color: 0x2b1d28,
+                        roughness: 0.22,
+                        metalness: 0.18
+                    });
+                    const tentacle = new THREE.Mesh(tentacleGeo, tentacleMat);
+                    anomalyGroup.add(tentacle);
+
+                    // 沿觸手內側加上暗紅吸盤細節
+                    const suckerMat = new THREE.MeshStandardMaterial({ color: 0x6e2b33, roughness: 0.35 });
+                    for (let s = 1; s <= 7; s++) {
+                        const st = s / 8.5;
+                        const pt = curve.getPointAt(st);
+                        const sucker = new THREE.Mesh(new THREE.TorusGeometry(0.032 * (1.1 - st * 0.6), 0.012, 8, 12), suckerMat);
+                        sucker.position.set(pt.x - 0.075 * (1 - st * 0.5), pt.y, pt.z + 0.04);
+                        sucker.rotation.y = Math.PI / 2;
+                        anomalyGroup.add(sucker);
+                    }
+                    break;
+                }
+                case 5: { // 鏡中黑影 (邊緣模糊的人形黑影)
+                    const sc = document.createElement('canvas');
+                    sc.width = 256;
+                    sc.height = 384;
+                    const sctx = sc.getContext('2d');
+                    sctx.filter = 'blur(14px)';
+                    sctx.fillStyle = 'rgba(10, 6, 8, 0.92)';
+                    // 頭部
+                    sctx.beginPath();
+                    sctx.ellipse(128, 92, 34, 44, 0, 0, Math.PI * 2);
+                    sctx.fill();
+                    // 頸部與肩膀軀幹
+                    sctx.beginPath();
+                    sctx.moveTo(106, 128);
+                    sctx.lineTo(150, 128);
+                    sctx.quadraticCurveTo(192, 152, 204, 240);
+                    sctx.lineTo(208, 370);
+                    sctx.lineTo(48, 370);
+                    sctx.lineTo(52, 240);
+                    sctx.quadraticCurveTo(64, 152, 106, 128);
+                    sctx.closePath();
+                    sctx.fill();
+                    const shadowTex = new THREE.CanvasTexture(sc);
+                    const mirrorShadow = new THREE.Mesh(
+                        new THREE.PlaneGeometry(0.76, 1.12),
+                        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.9, depthWrite: false })
+                    );
+                    mirrorShadow.rotation.y = -Math.PI / 2;
+                    mirrorShadow.position.set(3.868, 1.62, -0.5);
+                    anomalyGroup.add(mirrorShadow);
+                    break;
+                }
+                case 6: { // 窗外的巨影 (位於十字窗框後方，上下不超過窗戶輪廓)
+                    const gc = document.createElement('canvas');
+                    gc.width = 256;
+                    gc.height = 256;
+                    const gctx = gc.getContext('2d');
+                    gctx.filter = 'blur(6px)';
+                    gctx.fillStyle = 'rgba(5, 4, 8, 0.95)';
+                    // 龐大不明巨影的輪廓 (頭部與寬闊身軀)
+                    gctx.beginPath();
+                    gctx.ellipse(128, 72, 42, 48, 0, 0, Math.PI * 2);
+                    gctx.fill();
+                    gctx.beginPath();
+                    gctx.moveTo(54, 256);
+                    gctx.quadraticCurveTo(64, 124, 128, 110);
+                    gctx.quadraticCurveTo(192, 124, 202, 256);
+                    gctx.closePath();
+                    gctx.fill();
+                    // 發光雙眼微點
+                    gctx.filter = 'none';
+                    gctx.fillStyle = 'rgba(235, 185, 110, 0.65)';
+                    gctx.beginPath(); gctx.arc(112, 68, 4.5, 0, Math.PI * 2); gctx.fill();
+                    gctx.beginPath(); gctx.arc(144, 68, 4.5, 0, Math.PI * 2); gctx.fill();
+
+                    const giantTex = new THREE.CanvasTexture(gc);
+                    const giantShadow = new THREE.Mesh(
+                        new THREE.PlaneGeometry(1.5, 1.48),
+                        new THREE.MeshBasicMaterial({ map: giantTex, transparent: true, opacity: 0.95, depthWrite: false })
+                    );
+                    // windowGroup 位於 (0, 2.15, -3.93)，skyPlane z=-0.05，窗框 z=0.03
+                    // 放在 z=-3.945 (位於十字窗框後方、海景前方)
+                    giantShadow.position.set(0, 2.15, -3.945);
+                    anomalyGroup.add(giantShadow);
+                    break;
+                }
+                case 7: { // 巨型貝殼 (一體成形扇貝曲面，含波浪邊緣與放射肋紋)
+                    const shellMat = new THREE.MeshStandardMaterial({
+                        color: 0xe6d2b8,
+                        roughness: 0.42,
+                        metalness: 0.06,
+                        side: THREE.DoubleSide
+                    });
+                    const rSegs = 22;
+                    const aSegs = 48;
+                    const positions = [];
+                    const uvs = [];
+                    const indices = [];
+
+                    for (let i = 0; i <= rSegs; i++) {
+                        const v = i / rSegs; // 0 (鉸鏈頂點) -> 1 (波浪扇緣)
+                        const baseR = v * 0.58;
+                        for (let j = 0; j <= aSegs; j++) {
+                            const u = j / aSegs; // 0 -> 1
+                            // 扇形展開角度 (-65度 ~ +65度)
+                            const angle = (u - 0.5) * Math.PI * 0.78;
+                            // 11 道放射狀肋紋高低起伏
+                            const ribs = Math.sin(u * Math.PI * 11) * 0.028 * Math.pow(v, 0.85);
+                            // 扇貝外緣波浪弧度
+                            const edgeWave = v > 0.8 ? Math.sin(u * Math.PI * 11) * 0.015 * ((v - 0.8) / 0.2) : 0;
+                            const r = baseR + edgeWave;
+
+                            const x = Math.sin(angle) * r;
+                            const z = Math.cos(angle) * r;
+                            // 貝殼拱起高度 + 放射肋紋
+                            const arch = Math.sin(v * Math.PI * 0.88) * 0.14 * Math.cos(angle * 0.9);
+                            const y = arch + ribs;
+
+                            positions.push(x, y, z);
+                            uvs.push(u, v);
+                        }
+                    }
+
+                    for (let i = 0; i < rSegs; i++) {
+                        for (let j = 0; j < aSegs; j++) {
+                            const a = i * (aSegs + 1) + j;
+                            const b = (i + 1) * (aSegs + 1) + j;
+                            const c = (i + 1) * (aSegs + 1) + (j + 1);
+                            const d = i * (aSegs + 1) + (j + 1);
+                            indices.push(a, b, d);
+                            indices.push(b, c, d);
+                        }
+                    }
+
+                    const shellGeo = new THREE.BufferGeometry();
+                    shellGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                    shellGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+                    shellGeo.setIndex(indices);
+                    shellGeo.computeVertexNormals();
+
+                    const shell = new THREE.Mesh(shellGeo, shellMat);
+                    shell.position.set(0.75, 0.02, 0.45);
+                    shell.rotation.y = -0.35;
+                    anomalyGroup.add(shell);
+                    break;
+                }
+                case 8: { // 床單滲水 (抬高至棉被與床單表面之上，避免被遮擋)
+                    const stainMat = new THREE.MeshStandardMaterial({ color: 0x3b281a, transparent: true, opacity: 0.78, roughness: 0.2 });
+                    const sc = document.createElement('canvas');
+                    sc.width = 256;
+                    sc.height = 256;
+                    const sctx = sc.getContext('2d');
+                    const sg = sctx.createRadialGradient(128, 128, 18, 128, 128, 118);
+                    sg.addColorStop(0, 'rgba(38, 22, 12, 0.92)');
+                    sg.addColorStop(0.65, 'rgba(56, 34, 20, 0.72)');
+                    sg.addColorStop(1, 'rgba(56, 34, 20, 0)');
+                    sctx.fillStyle = sg;
+                    sctx.beginPath();
+                    sctx.ellipse(128, 128, 108, 92, 0.3, 0, Math.PI * 2);
+                    sctx.fill();
+                    const stainTex = new THREE.CanvasTexture(sc);
+                    const stain = new THREE.Mesh(
+                        new THREE.PlaneGeometry(1.45, 1.65),
+                        new THREE.MeshBasicMaterial({ map: stainTex, transparent: true, depthWrite: false })
+                    );
+                    stain.rotation.x = -Math.PI / 2;
+                    stain.position.set(-0.2, 0.76, -2.35);
+                    anomalyGroup.add(stain);
+                    break;
+                }
+                case 9: // 血色天空
+                    roomRefs.skyPlane.material.map = roomRefs.bloodOceanTex;
+                    roomRefs.skyPlane.material.color.setHex(0xffffff);
+                    roomRefs.skyPlane.material.needsUpdate = true;
+                    break;
+                case 10: // 倒置的時鐘
+                    roomRefs.clock.rotation.z = Math.PI;
+                    break;
+                case 11: // 歪斜的畫作
+                    roomRefs.painting.rotation.x = 0.28;
+                    roomRefs.paintingCanvas.material.color.setHex(0xff8888);
+                    break;
+                case 12: { // 地毯上的腳印 (有蹼類動物腳印)
+                    const wc = document.createElement('canvas');
+                    wc.width = 128;
+                    wc.height = 128;
+                    const wctx = wc.getContext('2d');
+                    wctx.fillStyle = 'rgba(18, 8, 4, 0.88)';
+                    // 腳掌與蹼狀連接
+                    wctx.beginPath();
+                    wctx.moveTo(64, 112);
+                    wctx.quadraticCurveTo(32, 84, 18, 40);
+                    wctx.quadraticCurveTo(36, 54, 48, 30);
+                    wctx.quadraticCurveTo(56, 46, 64, 14);
+                    wctx.quadraticCurveTo(72, 46, 80, 30);
+                    wctx.quadraticCurveTo(92, 54, 110, 40);
+                    wctx.quadraticCurveTo(96, 84, 64, 112);
+                    wctx.closePath();
+                    wctx.fill();
+                    const webTex = new THREE.CanvasTexture(wc);
+                    const fMat = new THREE.MeshBasicMaterial({ map: webTex, transparent: true, depthWrite: false });
+                    for (let i = 0; i < 4; i++) {
+                        const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.28), fMat);
+                        pad.rotation.x = -Math.PI / 2;
+                        pad.rotation.z = (i % 2 === 0 ? 0.18 : -0.18) - 0.55;
+                        pad.position.set(-0.45 + i * 0.28, 0.028, 0.25 - i * 0.36);
+                        anomalyGroup.add(pad);
+                    }
+                    break;
+                }
+                case 13: { // 天花板的黏液 (一灘黏液 + 水滴狀垂液)
+                    const sMat = new THREE.MeshStandardMaterial({ color: 0x1b2b1a, roughness: 0.18, metalness: 0.15 });
+                    // 天花板上的攤狀黏液
+                    const pool = new THREE.Mesh(new THREE.CircleGeometry(0.95, 24), sMat);
+                    pool.rotation.x = Math.PI / 2;
+                    pool.position.set(0.2, 3.78, -0.8);
+                    anomalyGroup.add(pool);
+                    // 水滴狀垂液
+                    const dropPts = [
+                        new THREE.Vector2(0.0, 0.0),
+                        new THREE.Vector2(0.055, 0.05),
+                        new THREE.Vector2(0.065, 0.14),
+                        new THREE.Vector2(0.032, 0.35),
+                        new THREE.Vector2(0.018, 0.65),
+                        new THREE.Vector2(0.05, 0.85),
+                        new THREE.Vector2(0.0, 0.85)
+                    ];
+                    const dropGeo = new THREE.LatheGeometry(dropPts, 14);
+                    for (let i = 0; i < 6; i++) {
+                        const d = new THREE.Mesh(dropGeo, sMat);
+                        d.position.set(-0.2 + (i % 3) * 0.38, 2.95 - (i % 2) * 0.18, -1.1 + Math.floor(i / 3) * 0.45);
+                        d.scale.set(0.8 + (i % 2) * 0.3, 0.7 + (i % 3) * 0.25, 0.8 + (i % 2) * 0.3);
+                        anomalyGroup.add(d);
+                    }
+                    break;
+                }
+                case 14: // 漆黑的月亮
+                    roomRefs.moon.material.color.setHex(0x0a0707);
+                    break;
+                case 15: { // 天花板的眼陣 (修正 UV 朝向，確保每一顆瞳孔皆直視正下方地板)
+                    const eyeMat = new THREE.MeshStandardMaterial({ map: roomRefs.eyeTex, roughness: 0.2 });
+                    for (let i = 0; i < 9; i++) {
+                        const e = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 20), eyeMat);
+                        e.position.set((i % 3 - 1) * 1.15, 3.74, Math.floor(i / 3 - 1) * 1.15 - 0.5);
+                        // SphereGeometry 貼圖中心位於 +X 側，繞 Z 軸旋轉 -90 度即朝向 -Y (正下方)
+                        e.rotation.set(0, 0, -Math.PI / 2);
+                        anomalyGroup.add(e);
+                    }
+                    break;
+                }
+                case 16: { // 書桌上的詭異雕像 (一體成形長袍兜帽人像，深色石雕青銅質感)
+                    const stMat = new THREE.MeshStandardMaterial({
+                        color: 0x2a2f2b,
+                        roughness: 0.38,
+                        metalness: 0.32
+                    });
+                    const g = new THREE.Group();
+                    // 多層精緻圓形底座
+                    const plinthPts = [
+                        new THREE.Vector2(0.0, 0.0),
+                        new THREE.Vector2(0.165, 0.0),
+                        new THREE.Vector2(0.165, 0.025),
+                        new THREE.Vector2(0.142, 0.04),
+                        new THREE.Vector2(0.142, 0.06),
+                        new THREE.Vector2(0.125, 0.072),
+                        new THREE.Vector2(0.0, 0.072)
+                    ];
+                    const plinth = new THREE.Mesh(new THREE.LatheGeometry(plinthPts, 28), stMat);
+                    g.add(plinth);
+                    // 一體成形長袍軀幹至兜帽頭部
+                    const bodyPts = [
+                        new THREE.Vector2(0.0, 0.07),
+                        new THREE.Vector2(0.128, 0.07),
+                        new THREE.Vector2(0.118, 0.14),
+                        new THREE.Vector2(0.098, 0.25),
+                        new THREE.Vector2(0.088, 0.34),
+                        new THREE.Vector2(0.102, 0.385),
+                        new THREE.Vector2(0.082, 0.425),
+                        new THREE.Vector2(0.058, 0.445),
+                        new THREE.Vector2(0.074, 0.485),
+                        new THREE.Vector2(0.072, 0.535),
+                        new THREE.Vector2(0.048, 0.575),
+                        new THREE.Vector2(0.018, 0.605),
+                        new THREE.Vector2(0.0, 0.618)
+                    ];
+                    const statueBody = new THREE.Mesh(new THREE.LatheGeometry(bodyPts, 28), stMat);
+                    g.add(statueBody);
+                    // 垂墜披肩皺摺細節
+                    const drapeMat = new THREE.MeshStandardMaterial({ color: 0x202521, roughness: 0.42, metalness: 0.28 });
+                    for (let i = 0; i < 6; i++) {
+                        const a = (i / 6) * Math.PI * 2;
+                        const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, 0.24, 10), drapeMat);
+                        fold.position.set(Math.cos(a) * 0.088, 0.21, Math.sin(a) * 0.088);
+                        fold.rotation.z = Math.cos(a) * 0.12;
+                        fold.rotation.x = -Math.sin(a) * 0.12;
+                        g.add(fold);
+                    }
+                    // 兜帽深黑凹陷臉部陰影
+                    const faceVoid = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.046, 14, 14),
+                        new THREE.MeshBasicMaterial({ color: 0x050505 })
+                    );
+                    faceVoid.scale.set(0.88, 1.15, 0.65);
+                    faceVoid.position.set(0, 0.505, 0.052);
+                    g.add(faceVoid);
+                    g.position.set(-3.2, 0.815, -1.6);
+                    g.rotation.y = Math.PI / 2;
+                    anomalyGroup.add(g);
+                    break;
+                }
+                case 17: { // 異變的垃圾桶
+                    const meatMat = new THREE.MeshStandardMaterial({ color: 0x4d1818, roughness: 0.45 });
+                    for (let i = 0; i < 8; i++) {
+                        const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08 + Math.random()*0.05, 1), meatMat);
+                        b.position.set(1.5 + (Math.random()-0.5)*0.22, 0.48 + Math.random()*0.15, -1.9 + (Math.random()-0.5)*0.22);
+                        anomalyGroup.add(b);
+                    }
+                    break;
+                }
+                case 18: { // 低語的陰影球 (附帶聲波放射曲線圓環)
+                    const sg = new THREE.Group();
+                    const orb = new THREE.Mesh(
+                        new THREE.IcosahedronGeometry(0.28, 2),
+                        new THREE.MeshBasicMaterial({ color: 0x050305 })
+                    );
+                    sg.add(orb);
+                    for (let i = 0; i < 3; i++) {
+                        const wave = new THREE.Mesh(
+                            new THREE.TorusGeometry(0.42 + i * 0.14, 0.012, 8, 36),
+                            new THREE.MeshBasicMaterial({ color: 0xd98236, transparent: true, opacity: 0.55 - i * 0.15 })
+                        );
+                        wave.userData.phase = (i * 0.65);
+                        sg.add(wave);
+                    }
+                    sg.position.set(-1.6, 1.85, -1.2);
+                    anomalyGroup.add(sg);
+                    break;
+                }
+                case 19: // 懸浮的枕頭
+                    roomRefs.pillows[0].position.y = 1.48;
+                    roomRefs.pillows[0].rotation.set(0.28, 0.35, -0.22);
+                    roomRefs.pillows[1].position.y = 1.68;
+                    roomRefs.pillows[1].rotation.set(-0.24, -0.4, 0.3);
+                    break;
+                case 20: // 血色地毯
+                    roomRefs.carpet.material.color.setHex(0x6e1414);
+                    break;
+                case 21: // 房門變形
+                    roomRefs.door.scale.set(1.38, 1.18, 1.25);
+                    roomRefs.door.rotation.set(0, 0, -0.09);
+                    roomRefs.doorPanel.material.color.setHex(0x120b08);
+                    break;
+                case 22: { // 漂浮的魚群 (更貼近真實魚類的流線造型：魚身、背鰭、尾鰭、胸鰭)
+                    const fishMat = new THREE.MeshStandardMaterial({ color: 0x1b262c, roughness: 0.48, metalness: 0.25 });
+                    const finMat = new THREE.MeshStandardMaterial({ color: 0x121a1f, roughness: 0.6, side: THREE.DoubleSide });
+                    const tailShape = new THREE.Shape();
+                    tailShape.moveTo(0, 0);
+                    tailShape.lineTo(-0.14, 0.09);
+                    tailShape.quadraticCurveTo(-0.08, 0, -0.14, -0.09);
+                    tailShape.closePath();
+                    const tailGeo = new THREE.ShapeGeometry(tailShape);
+
+                    const dorsalShape = new THREE.Shape();
+                    dorsalShape.moveTo(-0.08, 0);
+                    dorsalShape.quadraticCurveTo(-0.01, 0.09, 0.08, 0);
+                    dorsalShape.closePath();
+                    const dorsalGeo = new THREE.ShapeGeometry(dorsalShape);
+
+                    for (let i = 0; i < 6; i++) {
+                        const fg = new THREE.Group();
+                        const body = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), fishMat);
+                        body.scale.set(1.85, 0.72, 0.36);
+                        const tail = new THREE.Mesh(tailGeo, finMat);
+                        tail.position.x = -0.18;
+                        const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+                        dorsal.position.set(-0.02, 0.072, 0);
+                        const pecL = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.04), finMat);
+                        pecL.position.set(0.04, -0.02, 0.05);
+                        pecL.rotation.set(0.4, 0.4, -0.5);
+                        const pecR = pecL.clone();
+                        pecR.position.z = -0.05;
+                        pecR.rotation.y = -0.4;
+                        fg.add(body, tail, dorsal, pecL, pecR);
+                        fg.position.set((i - 2.5) * 0.6, 2.55 + (i % 2) * 0.35, -1.6 - (i % 3) * 0.5);
+                        anomalyGroup.add(fg);
+                    }
+                    break;
+                }
+                case 23: // 書桌漂浮
+                    roomRefs.desk.position.y = 0.65;
+                    break;
+                case 24: { // 床頭燈熄滅與鬼火 (LatheGeometry 一體成形，兩側微微內凹)
+                    roomRefs.lamp.visible = false;
+                    const outerPts = [
+                        new THREE.Vector2(0.0, -0.18),
+                        new THREE.Vector2(0.09, -0.15),
+                        new THREE.Vector2(0.14, -0.06),
+                        new THREE.Vector2(0.10, 0.03),
+                        new THREE.Vector2(0.065, 0.11),
+                        new THREE.Vector2(0.04, 0.20),
+                        new THREE.Vector2(0.0, 0.32)
+                    ];
+                    const innerPts = [
+                        new THREE.Vector2(0.0, -0.13),
+                        new THREE.Vector2(0.05, -0.1),
+                        new THREE.Vector2(0.075, -0.03),
+                        new THREE.Vector2(0.048, 0.04),
+                        new THREE.Vector2(0.025, 0.12),
+                        new THREE.Vector2(0.0, 0.21)
+                    ];
+                    const fg = new THREE.Group();
+                    const outFlame = new THREE.Mesh(
+                        new THREE.LatheGeometry(outerPts, 20),
+                        new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.48, side: THREE.DoubleSide })
+                    );
+                    const inFlame = new THREE.Mesh(
+                        new THREE.LatheGeometry(innerPts, 16),
+                        new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.88 })
+                    );
+                    fg.add(outFlame, inFlame);
+                    fg.position.set(1.5, 1.38, -2.7);
+                    anomalyGroup.add(fg);
+                    break;
+                }
+                case 25: { // 多出的椅腳
+                    const legMat = new THREE.MeshStandardMaterial({ color: 0x3d2415, roughness: 0.65 });
+                    [[-0.08, -0.08], [0.08, 0.08], [0, -0.18], [-0.18, 0]].forEach(([lx, lz]) => {
+                        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.05), legMat);
+                        leg.position.set(-2.35 + lx, 0.23, -1.6 + lz);
+                        anomalyGroup.add(leg);
+                    });
+                    break;
+                }
+                case 27: { // 地板上的裂縫 (一體成型多邊形，位於地毯下)
+                    const spine = [
+                        [0.45, 2.8], [0.58, 2.35], [0.42, 1.9], [0.65, 1.45], [0.52, 1.05],
+                        [0.78, 0.6], [0.6, 0.1], [0.85, -0.35], [0.72, -0.8], [0.95, -1.25]
+                    ];
+                    const leftPts = [];
+                    const rightPts = [];
+                    for (let i = 0; i < spine.length; i++) {
+                        const [x, z] = spine[i];
+                        const w = (i === 0 || i === spine.length - 1) ? 0.012 : 0.045 + Math.sin(i * 1.7) * 0.02;
+                        leftPts.push([x - w, -z]);
+                        rightPts.push([x + w, -z]);
+                    }
+                    const crackShape = new THREE.Shape();
+                    crackShape.moveTo(leftPts[0][0], leftPts[0][1]);
+                    for (let i = 1; i < leftPts.length; i++) crackShape.lineTo(leftPts[i][0], leftPts[i][1]);
+                    for (let i = rightPts.length - 1; i >= 0; i--) crackShape.lineTo(rightPts[i][0], rightPts[i][1]);
+                    crackShape.closePath();
+                    const crackMesh = new THREE.Mesh(
+                        new THREE.ShapeGeometry(crackShape),
+                        new THREE.MeshBasicMaterial({ color: 0x050302 })
+                    );
+                    crackMesh.rotation.x = -Math.PI / 2;
+                    crackMesh.position.y = 0.005;
+                    anomalyGroup.add(crackMesh);
+                    break;
+                }
+                case 26: // 顛倒的家具色澤
+                    roomRefs.wallMat.color.setHex(0x3a6b48);
+                    break;
+                case 28: // 膨脹的床鋪
+                    roomRefs.bedGroup.scale.set(1.25, 1.25, 1.25);
+                    break;
+                case 29: { // 窗台上的海星群 (五角星尖刺造型，立起來插在窗台上)
+                    const starMat = new THREE.MeshStandardMaterial({ color: 0x7c1d1d, roughness: 0.6 });
+                    const starShape = new THREE.Shape();
+                    const spikes = 5, outerR = 0.13, innerR = 0.045;
+                    for (let k = 0; k < spikes * 2; k++) {
+                        const r = k % 2 === 0 ? outerR : innerR;
+                        const a = (k / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+                        const sx = Math.cos(a) * r;
+                        const sy = Math.sin(a) * r;
+                        if (k === 0) starShape.moveTo(sx, sy);
+                        else starShape.lineTo(sx, sy);
+                    }
+                    starShape.closePath();
+                    const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.025, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 2 });
+                    for (let i = 0; i < 6; i++) {
+                        const st = new THREE.Mesh(starGeo, starMat);
+                        st.rotation.set(0.15 * (i % 2 === 0 ? 1 : -1), 0.35 * (i - 2.5), 0.12 * (i - 2.5));
+                        st.position.set(-1.05 + i * 0.42, 1.44, -3.82 + (i % 2) * 0.05);
+                        anomalyGroup.add(st);
+                    }
+                    break;
+                }
+                case 30: { // 脈動的肉瘤 (生肉塊紋理與凹凸幾何)
+                    const mc = document.createElement('canvas');
+                    mc.width = 256;
+                    mc.height = 256;
+                    const mctx = mc.getContext('2d');
+                    mctx.fillStyle = '#7a1f1f';
+                    mctx.fillRect(0, 0, 256, 256);
+                    // 肌肉纖維與脂肪紋路
+                    for (let i = 0; i < 45; i++) {
+                        mctx.strokeStyle = i % 3 === 0 ? 'rgba(235, 200, 185, 0.35)' : 'rgba(165, 38, 38, 0.48)';
+                        mctx.lineWidth = 2 + Math.random() * 5;
+                        mctx.beginPath();
+                        const sy = Math.random() * 256;
+                        mctx.moveTo(0, sy);
+                        mctx.bezierCurveTo(85, sy + (Math.random() - 0.5) * 40, 170, sy + (Math.random() - 0.5) * 40, 256, sy + (Math.random() - 0.5) * 20);
+                        mctx.stroke();
+                    }
+                    // 深色瘀血斑點
+                    for (let i = 0; i < 20; i++) {
+                        mctx.fillStyle = 'rgba(55, 8, 8, 0.35)';
+                        mctx.beginPath();
+                        mctx.arc(Math.random() * 256, Math.random() * 256, 8 + Math.random() * 18, 0, Math.PI * 2);
+                        mctx.fill();
+                    }
+                    const meatTex = new THREE.CanvasTexture(mc);
+                    const lumpGeo = new THREE.SphereGeometry(0.28, 24, 24);
+                    const pos = lumpGeo.attributes.position;
+                    for (let i = 0; i < pos.count; i++) {
+                        const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+                        const n = 1 + 0.14 * Math.sin(vx * 14) * Math.cos(vy * 12) * Math.sin(vz * 13);
+                        pos.setXYZ(i, vx * n, vy * n * 0.78, vz * n);
+                    }
+                    lumpGeo.computeVertexNormals();
+                    const lump = new THREE.Mesh(
+                        lumpGeo,
+                        new THREE.MeshStandardMaterial({ map: meatTex, roughness: 0.24, metalness: 0.08 })
+                    );
+                    lump.position.set(-2.1, 0.18, 0.8);
+                    anomalyGroup.add(lump);
+                    break;
+                }
+            }
+        }
+
+        // ===========================
+        // UI 與遊戲流程控制
+        // ===========================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.firstElementChild.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 1800);
+        }
+
+        function updateUI() {
+            document.getElementById('room-counter').textContent = `Room ${gameState.roomNumber} / ${gameState.maxRooms}`;
+            document.getElementById('task-progress').textContent = `${gameState.completedTasks.length}/${TASKS.length}`;
+            const list = document.getElementById('task-list');
+            list.innerHTML = '';
+            TASKS.forEach(task => {
+                const done = gameState.completedTasks.includes(task.id);
+                const li = document.createElement('li');
+                li.className = `px-3 py-1.5 rounded-lg border transition ${done ? 'border-emerald-700/60 bg-emerald-950/35 text-emerald-300 line-through' : 'border-amber-700/60 bg-amber-950/25 text-amber-100'}`;
+                li.textContent = task.label;
+                list.appendChild(li);
+            });
+        }
+
+        function loadNewRoom(resetProgress = false) {
+            if (resetProgress) {
+                gameState.roomNumber = 1;
+                gameState.usedAnomalies = [];
+            }
+            gameState.completedTasks = [];
+            // 第一間客房永遠正常，之後每間有 60% 機率出現異常，且同一輪不重複
+            gameState.hasAnomaly = gameState.roomNumber === 1 ? false : Math.random() < 0.6;
+            if (gameState.hasAnomaly) {
+                const available = ANOMALIES.filter(a => !gameState.usedAnomalies.includes(a.id));
+                const pool = available.length > 0 ? available : ANOMALIES;
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                gameState.usedAnomalies.push(pick.id);
+                gameState.currentAnomaly = pick;
+                applyAnomaly(pick.id);
+            } else {
+                gameState.currentAnomaly = null;
+                clearAnomalies();
+            }
+            yaw = 0;
+            pitch = -0.05;
+            updateUI();
+        }
+
+        function showModal(title, desc, buttons) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            const actions = document.getElementById('modal-actions');
+            actions.innerHTML = '';
+            buttons.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = `${b.cls} px-5 py-2.5 rounded-xl font-bold cursor-pointer`;
+                btn.textContent = b.label;
+                btn.onclick = () => {
+                    document.getElementById('result-modal').classList.add('hidden');
+                    b.onClick();
+                };
+                actions.appendChild(btn);
+            });
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function triggerFail(reason) {
+            playSfx('error');
+            gameState.isPlaying = false;
+            showModal('通報失誤 — 值班失敗', `${reason}\n\n你必須回到第 1 間客房重新開始。`, [
+                { label: '重新開始', cls: 'amber-btn', onClick: () => startGame() }
+            ]);
+        }
+
+        function triggerAdvance(msg) {
+            playSfx('ok');
+            gameState.isPlaying = false;
+            if (gameState.roomNumber >= gameState.maxRooms) {
+                showModal('順利通關！', `恭喜你平安完成了所有 ${gameState.maxRooms} 間客房的整理與異常監控。今晚的海面似乎暫時恢復了平靜……`, [
+                    { label: '重新開始', cls: 'amber-btn', onClick: () => startGame() },
+                    { label: '回到標題頁', cls: 'subtle-btn', onClick: () => goToTitle() }
+                ]);
+            } else {
+                const nextRoom = gameState.roomNumber + 1;
+                showModal(`第 ${gameState.roomNumber} 間客房結算`, `${msg}\n\n準備好前往第 ${nextRoom} 間客房了嗎？`, [
+                    {
+                        label: '下一關',
+                        cls: 'amber-btn',
+                        onClick: () => {
+                            gameState.roomNumber = nextRoom;
+                            gameState.isPlaying = true;
+                            showToast(`進入第 ${nextRoom} 間客房`);
+                            loadNewRoom(false);
+                        }
+                    }
+                ]);
+            }
+        }
+
+        function startGame() {
+            initAudio();
+            document.getElementById('title-screen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('crosshair').classList.remove('hidden');
+            document.getElementById('settings-modal').classList.add('hidden');
+            document.getElementById('result-modal').classList.add('hidden');
+            gameState.isPlaying = true;
+            loadNewRoom(true);
+        }
+
+        function goToTitle() {
+            gameState.isPlaying = false;
+            document.getElementById('hud').classList.add('hidden');
+            document.getElementById('crosshair').classList.add('hidden');
+            document.getElementById('settings-modal').classList.add('hidden');
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('title-screen').classList.remove('hidden');
+        }
+
+        // 按鈕事件
+        document.querySelectorAll('.length-btn').forEach(btn => {
+            btn.onclick = () => {
+                gameState.maxRooms = parseInt(btn.dataset.length, 10);
+                document.querySelectorAll('.length-btn').forEach(b => {
+                    if (b === btn) {
+                        b.classList.add('amber-btn');
+                        b.classList.remove('subtle-btn');
+                    } else {
+                        b.classList.remove('amber-btn');
+                        b.classList.add('subtle-btn');
+                    }
+                });
+            };
+        });
+        document.getElementById('start-btn').onclick = startGame;
+        document.getElementById('report-btn').onclick = () => {
+            if (!gameState.isPlaying) return;
+            if (gameState.hasAnomaly) {
+                triggerAdvance(`通報正確！異常：「${gameState.currentAnomaly.name}」`);
+            } else {
+                triggerFail('這間客房完全正常，沒有任何異常。誤報將導致值班失敗。');
+            }
+        };
+        document.getElementById('next-btn').onclick = () => {
+            if (!gameState.isPlaying) return;
+            if (gameState.hasAnomaly) {
+                triggerFail(`你忽略了異常：「${gameState.currentAnomaly.name}」\n${gameState.currentAnomaly.desc}`);
+            } else if (gameState.completedTasks.length < TASKS.length) {
+                triggerFail('你尚未依照《員工手冊》完成這間客房的整理工作。');
+            } else {
+                triggerAdvance('確認正常且已完成所有整理步驟。');
+            }
+        };
+
+        // 設定選單事件
+        document.getElementById('settings-btn').onclick = () => {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        };
+        document.getElementById('close-settings-btn').onclick = () => {
+            document.getElementById('settings-modal').classList.add('hidden');
+        };
+        document.getElementById('settings-restart-btn').onclick = startGame;
+        document.getElementById('settings-title-btn').onclick = goToTitle;
+        document.getElementById('music-vol').oninput = (e) => {
+            gameState.musicVol = e.target.value / 100;
+            document.getElementById('music-vol-label').textContent = `${e.target.value}%`;
+            if (ambientGain) ambientGain.gain.rampTo(gameState.musicVol * 0.16, 0.1);
+        };
+        document.getElementById('sfx-vol').oninput = (e) => {
+            gameState.sfxVol = e.target.value / 100;
+            document.getElementById('sfx-vol-label').textContent = `${e.target.value}%`;
+            if (sfxGain) sfxGain.gain.rampTo(gameState.sfxVol * 0.45, 0.1);
+        };
+
+        // ===========================
+        // 視角拖曳與點擊互動
+        // ===========================
+        let isDragging = false, moved = false;
+        let lastX = 0, lastY = 0;
+        let yaw = 0, pitch = -0.05;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        const onPointerDown = (x, y) => {
+            isDragging = true;
+            moved = false;
+            lastX = x;
+            lastY = y;
+        };
+        const onPointerMove = (x, y) => {
+            if (!isDragging || !gameState.isPlaying) return;
+            const dx = x - lastX;
+            const dy = y - lastY;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+            yaw -= dx * 0.0055;
+            pitch = Math.max(-0.85, Math.min(0.85, pitch - dy * 0.0045));
+            lastX = x;
+            lastY = y;
+        };
+        const onPointerUp = (x, y) => {
+            if (!isDragging) return;
+            isDragging = false;
+            if (!moved && gameState.isPlaying) {
+                pointer.x = (x / window.innerWidth) * 2 - 1;
+                pointer.y = -(y / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObjects(interactables, false);
+                if (hits.length > 0) {
+                    const taskId = hits[0].object.userData.taskId;
+                    const task = TASKS.find(t => t.id === taskId);
+                    if (!task) return;
+                    if (gameState.completedTasks.includes(taskId)) {
+                        showToast('這個項目已經整理過了。');
+                    } else {
+                        gameState.completedTasks.push(taskId);
+                        playSfx('task');
+                        showToast(`已完成：${task.label}`);
+                        updateUI();
+                    }
+                }
+            }
+        };
+
+        canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => onPointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', e => onPointerUp(e.clientX, e.clientY));
+        canvas.addEventListener('touchstart', e => {
+            const t = e.touches[0];
+            onPointerDown(t.clientX, t.clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', e => {
+            const t = e.touches[0];
+            if (t) onPointerMove(t.clientX, t.clientY);
+        }, { passive: true });
+        window.addEventListener('touchend', e => {
+            const t = e.changedTouches[0];
+            if (t) onPointerUp(t.clientX, t.clientY);
+        });
+
+        // 視窗縮放
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 動畫迴圈
+        const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            euler.set(pitch, yaw, 0);
+            camera.quaternion.setFromEuler(euler);
+
+            // 動態異常效果
+            if (gameState.hasAnomaly && gameState.currentAnomaly) {
+                if (gameState.currentAnomaly.id === 18) {
+                    const sg = anomalyGroup.children[0];
+                    if (sg) {
+                        sg.children.forEach((child, idx) => {
+                            if (idx === 0) {
+                                const os = 1 + Math.sin(t * 3.5) * 0.08;
+                                child.scale.set(os, os, os);
+                            } else {
+                                const p = ((t * 1.4 + child.userData.phase) % 2) / 2;
+                                const sc = 0.7 + p * 1.3;
+                                child.scale.set(sc, sc, sc);
+                                child.rotation.x = Math.sin(t + idx) * 0.5;
+                                child.rotation.y = Math.cos(t * 0.8 + idx) * 0.8;
+                                child.material.opacity = (1 - p) * 0.75;
+                            }
+                        });
+                    }
+                } else if (gameState.currentAnomaly.id === 22) {
+                    anomalyGroup.children.forEach((fish, i) => {
+                        fish.position.x = Math.sin(t + i) * 1.5;
+                    });
+                } else if (gameState.currentAnomaly.id === 24) {
+                    const flame = anomalyGroup.children[0];
+                    if (flame) {
+                        flame.position.y = 1.38 + Math.sin(t * 2.8) * 0.12;
+                        const flicker = 0.94 + Math.sin(t * 14) * 0.06;
+                        flame.scale.set(flicker, 0.95 + Math.cos(t * 11) * 0.08, flicker);
+                    }
+                } else if (gameState.currentAnomaly.id === 30) {
+                    const s = 1 + Math.sin(t * 5) * 0.12;
+                    anomalyGroup.children[0]?.scale.set(s, s, s);
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            buildRoom();
+            animate();
+        };
+    </script>
+</body>
+</html>
