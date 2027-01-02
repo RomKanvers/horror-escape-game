@@ -215,7 +215,7 @@
                     <h1 class="font-serif text-lg sm:text-xl font-bold tracking-[0.15em] text-parchment group-hover:text-eldritch-glow transition-colors">
                         深淵檔案館 <span class="hidden sm:inline text-xs font-normal tracking-[0.25em] text-parchment-dim ml-1">｜ARKHAM ARCHIVE</span>
                     </h1>
-                    <p class="text-[11px] sm:text-xs text-parchment-dim tracking-[0.2em]">不可名狀的微恐怖遊戲合集</p>
+                    <p class="text-[11px] sm:text-xs text-parchment-dim tracking-[0.2em]">微恐怖遊戲系列</p>
                 </div>
             </a>
 
@@ -258,12 +258,12 @@
             </div>
             
             <h2 class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold tracking-[0.12em] text-parchment leading-tight sm:leading-snug mb-6 drop-shadow-[0_2px_16px_rgba(0,0,0,0.8)]">
-                在星辰歸位之夜，<br class="hidden sm:block">
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-parchment via-eldritch-glow/90 to-parchment">三道被遺忘的門扉</span>悄然開啟……
+                在星辰歸位之夜<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-parchment via-eldritch-glow/90 to-parchment">被遺忘的門扉</span>悄然開啟
             </h2>
             
             <p class="max-w-2xl mx-auto text-sm sm:text-base text-parchment-dim leading-relaxed tracking-wide mb-10">
-                這裡封存著三段關於深淵、遺忘與不可名狀低語的互動紀錄。請保持冷靜、仔細觀察，並時刻留意你的理智值（SAN）——並非每一扇門，都允許你原路折返。
+                這裡封存著關於深淵、遺忘與不可名狀低語的互動紀錄。請保持冷靜、仔細觀察，並時刻留意你的理智——並非每一扇門，都允許你原路折返。
             </p>
             
             <a href="#archives" class="inline-flex items-center gap-3 px-8 py-3.5 rounded-xl bg-deepsea border border-eldritch/50 text-parchment font-serif tracking-[0.2em] text-sm sm:text-base hover:bg-eldritch/20 hover:border-eldritch-glow hover:text-eldritch-glow hover:shadow-[0_0_25px_rgba(61,214,198,0.25)] transition-all duration-300">
@@ -298,22 +298,13 @@
 
     </main>
 
-    <!-- 4. 頁尾 & 理智值 (SAN) 狀態列 -->
+    <!-- 4. 頁尾 -->
     <footer class="relative z-10 border-t border-parchment/10 bg-abyss/80 backdrop-blur-sm mt-auto">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-parchment-dim">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center text-xs text-parchment-dim">
             <div class="flex items-center gap-3">
                 <span class="tracking-[0.15em]">© 2027 深淵檔案館 ARKHAM ARCHIVE</span>
                 <span class="hidden sm:inline text-parchment/20">|</span>
-                <span class="hidden sm:inline tracking-wider">不可名狀的微恐怖遊戲合集</span>
-            </div>
-
-            <!-- 理智值 (SAN) 提示狀態列 -->
-            <div id="sanContainer" class="flex items-center gap-3 px-4 py-2 rounded-lg border border-parchment/15 bg-deepsea/40 transition-colors duration-500">
-                <span class="tracking-widest font-serif text-parchment">SAN 理智值</span>
-                <div class="w-24 h-2 rounded-full bg-abyss overflow-hidden border border-parchment/20">
-                    <div id="sanBar" class="h-full bg-gradient-to-r from-eldritch to-eldritch-glow transition-all duration-700" style="width: 100%;"></div>
-                </div>
-                <span id="sanValue" class="font-mono text-eldritch-glow font-semibold w-9 text-right">100%</span>
+                <span class="hidden sm:inline tracking-wider">微恐怖遊戲系列</span>
             </div>
         </div>
     </footer>
@@ -351,7 +342,7 @@
                 <div class="p-4 rounded-xl bg-abyss/70 border border-parchment/15 text-xs space-y-2">
                     <p class="text-parchment font-semibold tracking-wider">🛠 管理與更新提示（給站長）：</p>
                     <p>
-                        第 2 款與第 3 款遊戲目前設定為封印中狀態。未來要開放新遊戲時，只需打開本 HTML 檔案，在程式碼底部的 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">ARCHIVES_DATA</code> 陣列中，將 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">unlocked</code> 改為 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">true</code>，並填入新的標題、簡介與 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">url</code> 即可立即啟用。
+                        所有三個檔案皆已解除封印並開放探索。若未來需要新增或修改遊戲連結，只需打開本 HTML 檔案，在程式碼底部的 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">ARCHIVES_DATA</code> 陣列中調整標題、簡介與 <code class="px-1.5 py-0.5 rounded bg-deepsea text-eldritch-glow">url</code> 即可立即生效。
                     </p>
                 </div>
             </div>
@@ -373,40 +364,39 @@
             {
                 id: 'archive-01',
                 code: '檔案 01 // ARCHIVE 01',
-                title: '逃離深淵',
-                subtitle: 'Horror Escape',
+                title: '無名館藏',
+                subtitle: 'The Nameless Exhibition',
                 statusLabel: '已開放',
                 unlocked: true,
                 // 已將空格編碼為 %20 確保各瀏覽器正確開啟
                 url: 'https://romkanvers.github.io/horror-escape-game/horror%20escape.html',
-                description: '你在一座陌生的陰暗空間中甦醒，門鎖緊閉，唯有細微的低語迴盪。仔細觀察周遭、蒐集線索，在理智徹底崩潰前逃離這裡。',
+                description: '你踏入一間博物館，卻被困在奇怪的展間裡，必須透過展品獲得線索，找到出去的路......',
                 buttonText: '進入遊戲',
                 runeSvg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="50" cy="50" r="38"/><polygon points="50,12 83,70 17,70"/><circle cx="50" cy="52" r="10"/></svg>`
             },
             {
                 id: 'archive-02',
                 code: '檔案 02 // ARCHIVE 02',
-                title: '未名之書',
-                subtitle: 'Archive 02 — 待解封',
-                statusLabel: '封印中 / 敬請期待',
-                unlocked: false,
-                url: '',
-                description: '此份紀錄尚在解譯之中。當潮汐退去，被淹沒的記憶將再次浮現……',
-                buttonText: '封印中',
-                whisper: '「它仍在夢境中呢喃……現在翻開，還太早了。」',
-                runeSvg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="20" y="20" width="60" height="60" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="22"/><line x1="50" y1="8" x2="50" y2="92"/></svg>`
+                title: '深淵低語',
+                subtitle: 'Deep Sea',
+                statusLabel: '已開放',
+                unlocked: true,
+                url: 'https://romkanvers.github.io/horror-escape-game/deep_sea.html',
+                description: '你是一名考古學家，搭乘潛水器進入深海遺跡回收遺物，注意不要失去理智......',
+                buttonText: '進入遊戲',
+                runeSvg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="18" stroke-dasharray="3 4"/><path d="M16 50 Q33 32 50 50 T84 50"/><path d="M16 62 Q33 44 50 62 T84 62"/></svg>`
             },
             {
                 id: 'archive-03',
                 code: '檔案 03 // ARCHIVE 03',
-                title: '星界回響',
-                subtitle: 'Archive 03 — 待解封',
-                statusLabel: '封印中 / 敬請期待',
-                unlocked: false,
-                url: '',
-                description: '來自深空的訊號尚未穩定，請保持沉默並靜待星辰歸位。',
-                buttonText: '封印中',
-                whisper: '「不要直視那道光……牠們已經注意到你的視線了。」',
+                title: '印斯茅斯海濱度假村',
+                subtitle: 'Seaside Resort Housekeeping',
+                statusLabel: '已開放',
+                unlocked: true,
+                // 已將空格編碼為 %20 確保各瀏覽器正確開啟
+                url: 'https://romkanvers.github.io/horror-escape-game/seaside%20resort.html',
+                description: '你在一間渡假村打工，負責在遊客退房後打掃房間，但有些入住這裡的房客似乎會留下怪異的東西......',
+                buttonText: '進入遊戲',
                 runeSvg: `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="50" cy="50" r="40" stroke-dasharray="4 4"/><path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42 Z"/></svg>`
             }
         ];
@@ -515,14 +505,10 @@
         }
 
         /* =====================================================================
-         * 2. 理智值 (SAN) 與古神低語彩蛋
+         * 2. 古神低語彩蛋（已移除 SAN 理智值顯示）
          * ===================================================================== */
-        let sanLevel = 100;
         let toastTimer = null;
 
-        const sanBar = document.getElementById('sanBar');
-        const sanValue = document.getElementById('sanValue');
-        const sanContainer = document.getElementById('sanContainer');
         const whisperToast = document.getElementById('whisperToast');
         const whisperText = document.getElementById('whisperText');
 
@@ -532,17 +518,6 @@
                 cardEl.classList.remove('shake-active');
                 void cardEl.offsetWidth; // 強制重繪以重新觸發動畫
                 cardEl.classList.add('shake-active');
-            }
-
-            // 下降 SAN 值 (最低降至 42%)
-            sanLevel = Math.max(42, sanLevel - Math.floor(Math.random() * 6 + 4));
-            sanBar.style.width = sanLevel + '%';
-            sanValue.textContent = sanLevel + '%';
-
-            if (sanLevel < 70) {
-                sanBar.className = 'h-full bg-gradient-to-r from-blood to-[#b83b3d] transition-all duration-700';
-                sanValue.className = 'font-mono text-[#d16667] font-semibold w-9 text-right';
-                sanContainer.classList.add('border-blood/50');
             }
 
             // 顯示低語警告浮動訊息
